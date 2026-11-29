@@ -37,6 +37,7 @@
   "about": {
     "title": "Who are we looking after?",
     "subtitle": "A first name is plenty. You can add a photo later.",
+    "joinInstead": "Joining a partner’s baby? Enter an invite code",
     "name": "Baby’s first name",
     "nameExample": "Ada",
     "birthday": "Birthday",

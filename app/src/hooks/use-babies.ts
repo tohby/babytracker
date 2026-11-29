@@ -16,6 +16,12 @@ type BabiesState = {
 
 const cacheKey = (userId: number) => `nappa.babies.${userId}`;
 
+// refreshBabies() makes every mounted useBabies() fetch again (after joining or leaving a baby).
+const refreshListeners = new Set<() => void>();
+export function refreshBabies() {
+  refreshListeners.forEach((l) => l());
+}
+
 /**
  * The babies this user can see (`GET /babies`). Shows the copy saved on this phone straight away,
  * then refreshes from the API, so Home opens instantly and works offline.
@@ -60,6 +66,12 @@ export function useBabies(): BabiesState & { reload: () => void } {
   }, [userId, version]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  useEffect(() => {
+    refreshListeners.add(reload);
+    return () => {
+      refreshListeners.delete(reload);
+    };
+  }, [reload]);
 
   return { ...state, reload };
 }

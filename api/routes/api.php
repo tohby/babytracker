@@ -5,7 +5,10 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AvatarController;
 use App\Http\Controllers\Api\V1\BabyController;
 use App\Http\Controllers\Api\V1\BabyEventController;
+use App\Http\Controllers\Api\V1\BabyInviteController;
+use App\Http\Controllers\Api\V1\BabyMemberController;
 use App\Http\Controllers\Api\V1\EmailAuthCodeController;
+use App\Http\Controllers\Api\V1\InviteController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\PinController;
@@ -67,5 +70,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::apiResource('babies', BabyController::class);
         Route::get('babies/{baby}/events', [BabyEventController::class, 'index'])->name('babies.events.index');
         Route::put('babies/{baby}/events/{id}', [BabyEventController::class, 'upsert'])->whereUuid('id')->name('babies.events.upsert');
+
+        // Sharing a baby (M4). The owner invites and removes; invitees preview and accept by code.
+        Route::get('babies/{baby}/members', [BabyMemberController::class, 'index'])->name('babies.members.index');
+        Route::delete('babies/{baby}/members/{user}', [BabyMemberController::class, 'destroy'])->name('babies.members.destroy');
+        Route::get('babies/{baby}/invites', [BabyInviteController::class, 'index'])->name('babies.invites.index');
+        Route::post('babies/{baby}/invites', [BabyInviteController::class, 'store'])->middleware('throttle:invite-create')->name('babies.invites.store');
+        Route::post('babies/{baby}/invites/{invite}/resend', [BabyInviteController::class, 'resend'])->whereUlid('invite')->middleware('throttle:invite-create')->name('babies.invites.resend');
+        Route::delete('babies/{baby}/invites/{invite}', [BabyInviteController::class, 'destroy'])->whereUlid('invite')->name('babies.invites.destroy');
+        Route::middleware('throttle:invite-code')->group(function () {
+            Route::get('invites/{code}', [InviteController::class, 'show'])->name('invites.show');
+            Route::post('invites/{code}/accept', [InviteController::class, 'accept'])->name('invites.accept');
+        });
     });
 });

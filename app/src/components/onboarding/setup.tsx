@@ -206,6 +206,7 @@ export function Setup({ step }: { step: StepId }) {
       content = (
         <View className="gap-xl">
           <FlowTitle title={t('about.title')} subtitle={t('about.subtitle')} />
+          <FlowLink label={t('about.joinInstead')} onPress={() => router.push('/family/join')} />
           <View className="gap-lg">
             <View className="gap-sm">
               <Text variant="label-large">{t('about.name')}</Text>

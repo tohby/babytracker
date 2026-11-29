@@ -7,11 +7,11 @@ import {
   Outfit_600SemiBold,
   useFonts,
 } from '@expo-google-fonts/outfit';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as ScreenCapture from 'expo-screen-capture';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
@@ -32,6 +32,7 @@ import { ThemeModeProvider } from '@/hooks/use-theme-mode';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useDeviceLocaleSync } from '@/i18n';
 import { isDevPreviewUser } from '@/lib/dev-preview';
+import { pendingInvite } from '@/lib/family';
 import { logIntlSupport } from '@/lib/format';
 
 SplashScreen.preventAutoHideAsync();
@@ -194,6 +195,11 @@ function ThemedNavigation() {
             <Stack.Screen key={name} name={name} />
           ))}
         </Stack.Protected>
+        {/* Joining a shared baby works before or after onboarding (joining finishes it). */}
+        <Stack.Protected guard={signedInReady}>
+          <Stack.Screen name="invite/[code]" />
+          <Stack.Screen name="family/join" options={sheetOptions} />
+        </Stack.Protected>
         {/* Signed in, onboarding not finished: the onboarding questions. */}
         <Stack.Protected guard={signedInReady && !onboarded}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
@@ -208,6 +214,7 @@ function ThemedNavigation() {
           <Stack.Screen name="dev-splash" />
         </Stack.Protected>
       </Stack>}
+      {signedInReady && <PendingInviteOpener />}
       </QuickUnlockContext.Provider>
       {/* Fonts and the saved theme are ready by now; the splash stays until the saved session is
           checked. Offline at launch: the session is kept and the splash says so before hiding. */}
@@ -219,6 +226,21 @@ function ThemedNavigation() {
       </FormatPrefsProvider>
     </ThemeProvider>
   );
+}
+
+/**
+ * An invite link tapped while signed out (or on a cold start) waits in `pendingInvite`
+ * (see +native-intent). Once signed in and unlocked, open it.
+ */
+function PendingInviteOpener() {
+  const code = useSyncExternalStore(pendingInvite.subscribe, pendingInvite.get);
+  useEffect(() => {
+    if (!code) return;
+    // Let the stack settle after sign-in or the "/" redirect before pushing on top of it.
+    const timer = setTimeout(() => router.push({ pathname: '/invite/[code]', params: { code } }), 300);
+    return () => clearTimeout(timer);
+  }, [code]);
+  return null;
 }
 
 function AppLockCover({ color }: { color: string }) {

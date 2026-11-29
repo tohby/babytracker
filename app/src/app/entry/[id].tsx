@@ -26,7 +26,7 @@ export default function EntryDetailScreen() {
   const { t: tHome } = useTranslation('home');
   const { prefs } = useFormatPrefs();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { name, events } = useLogContext();
+  const { baby, name, events } = useLogContext();
   const { remove } = useLogStore();
   const toast = useToast();
   const describe = useEventText(events);
@@ -74,10 +74,10 @@ export default function EntryDetailScreen() {
         </View>
       )}
       <SyncStatus state={entry.pendingSync ? 'syncing' : 'synced'} label={entry.pendingSync ? t('detail.local') : tHome('v2.sync.synced')} />
-      <View className="gap-sm">
+      {baby?.role !== 'viewer' && <View className="gap-sm">
         <Button hierarchy="secondary" label={t('detail.edit', { what })} onPress={() => router.push({ pathname: '/entry/edit', params: { id: entry.id } })} />
         <Button hierarchy="tertiary" size="medium" label={t('detail.delete')} onPress={() => setConfirming(true)} />
-      </View>
+      </View>}
       <Dialog
         visible={confirming}
         tone="destructive"

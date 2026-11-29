@@ -8,6 +8,7 @@ import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { IconTile } from '@/components/ui/icon-tile';
 import { ListGroup, ListRow } from '@/components/ui/list-row';
 import { SearchField } from '@/components/ui/search-field';
+import { StateView } from '@/components/ui/state-view';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import type { LogType } from '@/constants/log-types';
@@ -66,6 +67,15 @@ export default function QuickLogSheet() {
     startTimer('sleep', baby.id);
     router.replace('/log/sleep-timer');
   };
+
+  // Viewers see the day but can't log; the API would refuse the entry anyway.
+  if (baby?.role === 'viewer') {
+    return (
+      <BottomSheet title={t('quick.title')} onClose={() => router.back()}>
+        <StateView kind="empty" size="compact" title={t('viewerOnly.title', { name })} body={t('viewerOnly.body')} />
+      </BottomSheet>
+    );
+  }
 
   return (
     <BottomSheet size="tall" title={t('quick.title')} subtitle={t('quick.subtitle', { name, time: formatTime(now) })} onClose={() => router.back()}>

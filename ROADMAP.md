@@ -47,7 +47,7 @@ Day view, daily summaries and charts; then pumping, solids, medication, growth a
 
 Invite and share a baby between caregivers, conflict-safe sync across devices, multiple children and twins, trend comparison. Done = two phones logging the same baby with no lost or duplicated entries.
 
-Groundwork in place: `baby_user` pivot with owner and caregiver roles, per-baby change numbers, idempotent writes. Not built: invite API (the invite sheet is a disabled stub with an honest banner), accepting invites, viewer role enforcement, twins and trend comparison.
+Built (2026-11-29; end-to-end in the simulator 2026-11-30, not yet on a device): owner, caregiver and viewer roles (viewers can't log or edit); invites by email or shared link/code (single use, 7 days) with resend and cancel; `/invite/{code}` web page that opens the app; accept screen (also finishes onboarding for a new partner); Family tab lists members and waiting invites, owner removes people, others leave; sync drops changes the server refuses and forgets babies the account left. Not built: universal links (needs the Apple Team ID), app store links on the invite page, the free-plan one-partner limit, twins and trend comparison.
 
 ### M5: Nap prediction — `in progress` (first version on the client)
 

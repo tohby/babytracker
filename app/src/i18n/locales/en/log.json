@@ -48,6 +48,10 @@
     "tummy": "Tummy time",
     "activity": "Activity"
   },
+  "viewerOnly": {
+    "title": "You’re a viewer on {{name}}’s logs",
+    "body": "You can see everything that’s logged, but only the owner and caregivers can add or change entries."
+  },
   "quick": {
     "title": "What happened?",
     "subtitle": "For {{name}} · now, {{time}}",

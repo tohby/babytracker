@@ -6,10 +6,14 @@ use App\Models\Baby;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
+/**
+ * Roles: owner (added the baby; everything), caregiver (logs and edits), viewer (read only).
+ * Non-members always get a 404, so baby ids can't be probed.
+ */
 class BabyPolicy
 {
     /**
-     * Anyone linked to the baby can see it. Others get a 404, so ids can't be probed.
+     * Anyone linked to the baby can see it and its logs.
      */
     public function view(User $user, Baby $baby): Response
     {
@@ -17,11 +21,27 @@ class BabyPolicy
     }
 
     /**
-     * Anyone linked to the baby can edit its profile.
+     * Owners and caregivers can edit the baby's profile.
      */
     public function update(User $user, Baby $baby): Response
     {
-        return $this->view($user, $baby);
+        return $this->allowRoles($user, $baby, [Baby::ROLE_OWNER, Baby::ROLE_CAREGIVER]);
+    }
+
+    /**
+     * Owners and caregivers can add, edit and delete log entries. Viewers can't.
+     */
+    public function log(User $user, Baby $baby): Response
+    {
+        return $this->allowRoles($user, $baby, [Baby::ROLE_OWNER, Baby::ROLE_CAREGIVER]);
+    }
+
+    /**
+     * Only the owner invites people and removes them.
+     */
+    public function manageMembers(User $user, Baby $baby): Response
+    {
+        return $this->allowRoles($user, $baby, [Baby::ROLE_OWNER]);
     }
 
     /**
@@ -29,11 +49,20 @@ class BabyPolicy
      */
     public function delete(User $user, Baby $baby): Response
     {
-        if (! $this->isMember($user, $baby)) {
+        return $this->allowRoles($user, $baby, [Baby::ROLE_OWNER]);
+    }
+
+    /**
+     * @param  list<string>  $roles
+     */
+    private function allowRoles(User $user, Baby $baby, array $roles): Response
+    {
+        $role = $this->role($user, $baby);
+        if ($role === null) {
             return Response::denyAsNotFound();
         }
 
-        return $this->role($user, $baby) === Baby::ROLE_OWNER ? Response::allow() : Response::deny();
+        return in_array($role, $roles, true) ? Response::allow() : Response::deny();
     }
 
     private function isMember(User $user, Baby $baby): bool

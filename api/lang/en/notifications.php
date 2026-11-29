@@ -7,6 +7,7 @@ return [
     'footer' => [
         'tagline' => 'Calmer days start with knowing what’s next',
         'reason_account' => 'You’re getting this email because it’s about your Nappa account (:email).',
+        'reason_invite' => 'You’re getting this email because someone invited :email to share a baby’s logs on Nappa.',
         'reason_signup' => 'You’re getting this email because :email was used to sign up for Nappa.',
         'privacy' => 'Privacy',
         'help' => 'Help',
@@ -48,6 +49,19 @@ return [
         'title' => 'Set a new password',
         'intro' => 'Enter this code in Nappa to confirm it’s you and choose a new password.',
         'ignore' => 'Didn’t ask to change your password? You can ignore this email. Your password stays the same.',
+    ],
+
+    'caregiver_invite' => [
+        'subject' => ':inviter invited you to :baby’s logs on Nappa',
+        'preview' => 'Join :inviter to see and log :baby’s naps, feeds and nappies.',
+        'title' => 'You’re invited to :baby’s logs',
+        'intro_caregiver' => ':inviter wants to share :baby’s day with you on Nappa. As a caregiver you can log naps, feeds and nappies and see everything.',
+        'intro_viewer' => ':inviter wants to share :baby’s day with you on Nappa. As a viewer you can see naps, feeds and nappies as they’re logged.',
+        'action' => 'Join :baby’s logs',
+        'code_hint' => 'Or open Nappa and enter this invite code:',
+        'expiry' => '{1} Works for :days day|[2,*] Works for :days days',
+        'ignore' => 'Don’t know :inviter? You can ignore this email. Nothing is shared until you join.',
+        'someone' => 'Someone',
     ],
 
     'account_exists' => [

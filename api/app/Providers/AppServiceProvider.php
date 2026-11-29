@@ -105,6 +105,15 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         // Delete account, sign out everywhere, set PIN, upload avatar.
+        // Invite codes are ~49 bits; this keeps guessing hopeless.
+        RateLimiter::for('invite-code', fn (Request $request): array => [
+            Limit::perMinute(10)->by('invite-code|user:'.$request->user()?->id),
+            Limit::perHour(30)->by('invite-code|hour|user:'.$request->user()?->id),
+            Limit::perHour(60)->by('invite-code|ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('invite-create', fn (Request $request): Limit => Limit::perHour(30)->by('invite-create|user:'.$request->user()?->id));
+
         RateLimiter::for('auth-sensitive', fn (Request $request): Limit => Limit::perMinute(5)->by('sensitive|user:'.$request->user()?->id));
     }
 

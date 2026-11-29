@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -32,6 +33,12 @@ class Baby extends Model
 
     public const ROLE_CAREGIVER = 'caregiver';
 
+    /** Sees the logs but can't add, edit or delete anything. */
+    public const ROLE_VIEWER = 'viewer';
+
+    /** Roles an invite can grant. There is one owner, the person who added the baby. */
+    public const INVITABLE_ROLES = [self::ROLE_CAREGIVER, self::ROLE_VIEWER];
+
     public const FEEDING_METHODS = ['breast_milk', 'formula', 'combination', 'solids'];
 
     /**
@@ -54,5 +61,13 @@ class Baby extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<BabyInvite, $this>
+     */
+    public function invites(): HasMany
+    {
+        return $this->hasMany(BabyInvite::class);
     }
 }

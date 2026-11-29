@@ -29,6 +29,11 @@ return [
         'url_minutes' => 60 * 24,
     ],
 
+    'invites' => [
+        // Base of shared invite links; the code is appended. Point at a universal link once the app ships.
+        'url' => env('NAPPA_INVITE_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/invite',
+    ],
+
     // Links and details in emails. Footer links and the address are left out until set.
     'emails' => [
         // Where "Sign in to Nappa" buttons go. Swap for a universal link / store page once the app ships.

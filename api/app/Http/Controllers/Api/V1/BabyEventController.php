@@ -42,7 +42,7 @@ class BabyEventController extends Controller
 
     public function upsert(Request $request, Baby $baby, string $id): JsonResponse
     {
-        Gate::authorize('view', $baby);
+        Gate::authorize('log', $baby);
 
         $input = $request->validate([
             'mutation_id' => ['required', 'uuid'],

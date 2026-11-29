@@ -115,3 +115,26 @@ export async function knownBabies(account: string) {
   const rows = await db.getAllAsync<{ baby_id: string }>('SELECT DISTINCT baby_id FROM log_events WHERE account = ?', account);
   return rows.map((row) => row.baby_id);
 }
+
+/**
+ * The server refused a change because this account can no longer log for the baby (viewer, 403).
+ * Drop the change and the local copy, and pull the baby again from the start so the server's version returns.
+ */
+export async function discardRejected(account: string, mutation: OutboxRow) {
+  const db = await openLogDatabase();
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    await tx.runAsync('DELETE FROM log_outbox WHERE account = ? AND baby_id = ? AND event_id = ?', account, mutation.baby_id, mutation.event_id);
+    await tx.runAsync('DELETE FROM log_events WHERE account = ? AND id = ?', account, mutation.event_id);
+    await tx.runAsync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, `cursor:${mutation.baby_id}`);
+  });
+}
+
+/** This account is no longer on the baby (removed or left, 404): forget its logs on this phone. */
+export async function forgetBaby(account: string, babyId: string) {
+  const db = await openLogDatabase();
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    await tx.runAsync('DELETE FROM log_outbox WHERE account = ? AND baby_id = ?', account, babyId);
+    await tx.runAsync('DELETE FROM log_events WHERE account = ? AND baby_id = ?', account, babyId);
+    await tx.runAsync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, `cursor:${babyId}`);
+  });
+}
