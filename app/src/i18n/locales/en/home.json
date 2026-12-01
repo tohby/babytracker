@@ -117,8 +117,7 @@
     "firstDay": {
       "title": "A fresh day for {{name}}",
       "body": "Tap + to log her first feed, nap or nappy. Predictions get sharper with every log.",
-      "link": "How logging works",
-      "tip": "Log anything from here — one tap logs it now."
+      "link": "How logging works"
     },
     "loading": "Restoring your logs…",
     "offline_one": "You’re offline. {{count}} change is saved on this phone and will sync when you’re back.",

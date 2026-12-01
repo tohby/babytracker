@@ -25,19 +25,37 @@
       "narrow": {
         "hoursMinutes": "{{hours}}h {{minutes}}m",
         "hours": "{{hours}}h",
-        "minutes": "{{minutes}}m"
+        "minutes": "{{minutes}}m",
+        "days": "{{value}}d",
+        "weeks": "{{value}}w",
+        "months": "{{value}}mo",
+        "pair": "{{first}} {{second}}"
       },
       "short": {
         "hoursMinutes": "{{hours}} hr {{minutes}} min",
         "hours": "{{hours}} hr",
-        "minutes": "{{minutes}} min"
+        "minutes": "{{minutes}} min",
+        "days_one": "{{value}} day",
+        "days_other": "{{value}} days",
+        "weeks_one": "{{value}} wk",
+        "weeks_other": "{{value}} wks",
+        "months_one": "{{value}} mo",
+        "months_other": "{{value}} mos",
+        "pair": "{{first}} {{second}}"
       },
       "long": {
         "hoursMinutes": "{{hours}} {{minutes}}",
         "hours_one": "{{value}} hour",
         "hours_other": "{{value}} hours",
         "minutes_one": "{{value}} minute",
-        "minutes_other": "{{value}} minutes"
+        "minutes_other": "{{value}} minutes",
+        "days_one": "{{value}} day",
+        "days_other": "{{value}} days",
+        "weeks_one": "{{value}} week",
+        "weeks_other": "{{value}} weeks",
+        "months_one": "{{value}} month",
+        "months_other": "{{value}} months",
+        "pair": "{{first}} {{second}}"
       }
     },
     "volume": {

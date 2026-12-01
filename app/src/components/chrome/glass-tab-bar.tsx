@@ -30,9 +30,11 @@ export function GlassTabBar({ active, onSelect, onLog }: { active: TabName; onSe
                 accessibilityState={{ selected }}
                 onPress={() => onSelect(tab.name)}
                 className="min-w-0 flex-1 items-center justify-center gap-[2px] rounded-full">
-                {selected && <GlassView glassEffectStyle="regular" isInteractive colorScheme={colorScheme} pointerEvents="none" className="absolute inset-0 rounded-full" />}
-                <Icon name={tab.icon} size={24} tone={selected ? 'color/primary/default' : 'color/icon/primary'} />
-                <Text variant="tab-label" tone={selected ? 'brand' : 'primary'} numberOfLines={1} adjustsFontSizeToFit>
+                {/* A solid selected pill: a nested glass highlight is near-invisible on the glass platter, and teal
+                    primary is too close to the ink icon colour to carry the state on its own. */}
+                {selected && <View pointerEvents="none" className="absolute inset-0 rounded-full bg-state-selected" />}
+                <Icon name={tab.icon} size={24} tone={selected ? 'color/primary/default' : 'color/icon/secondary'} />
+                <Text variant="tab-label" tone={selected ? 'brand' : 'secondary'} numberOfLines={1} adjustsFontSizeToFit>
                   {t(tab.label)}
                 </Text>
               </Pressable>

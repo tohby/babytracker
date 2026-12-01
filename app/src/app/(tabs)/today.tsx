@@ -1,6 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -19,7 +17,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { StateView } from '@/components/ui/state-view';
 import { SyncStatus } from '@/components/ui/sync-status';
 import { Text } from '@/components/ui/text';
-import { Tooltip } from '@/components/ui/tooltip';
 import { timerElapsedMs } from '@/data/log-events';
 import { useBabyEvents, useLogStore } from '@/data/log-store';
 import { useCurrentBaby } from '@/hooks/use-current-baby';
@@ -32,8 +29,6 @@ import { getGreetingPeriod } from '@/lib/greeting';
 import { dayTotals, feedDue, lastOf, sevenDayAverage, startOfDay } from '@/lib/log-summary';
 import { useNapPrediction } from '@/hooks/use-nap-prediction';
 
-const TIP_KEY = 'nappa.tip.logButton';
-
 /** V2-C01–C05 Today: the daily dashboard (normal, nap running, first day, loading, offline). */
 export default function TodayScreen() {
   const { t } = useTranslation('home');
@@ -44,19 +39,10 @@ export default function TodayScreen() {
   const events = useBabyEvents(baby?.id);
   const describe = useEventText(events);
   const { prefs } = useFormatPrefs();
-  const [showTip, setShowTip] = useState(false);
   const name = baby?.name ?? '';
 
   const prediction = useNapPrediction(events, baby, now);
   const firstDay = ready && events.length === 0;
-  useEffect(() => {
-    if (!firstDay) return;
-    AsyncStorage.getItem(TIP_KEY).then((v) => setShowTip(!v)).catch(() => {});
-  }, [firstDay]);
-  const dismissTip = () => {
-    setShowTip(false);
-    AsyncStorage.setItem(TIP_KEY, '1').catch(() => {});
-  };
 
   const header = (
     <Header
@@ -213,11 +199,6 @@ export default function TodayScreen() {
           feeds={{ value: formatNumber(totals.feeds), label: t('v2.summary.feeds'), change: change(totals.feeds, avg?.feeds, formatNumberRound) }}
           nappies={{ value: formatNumber(totals.nappies), label: t(prefs.nappyWord === 'diaper' ? 'v2.summary.diapers' : 'v2.summary.nappies'), change: change(totals.nappies, avg?.nappies, formatNumberRound) }}
         />
-      )}
-      {showTip && (
-        <View className="items-end">
-          <Tooltip text={t('v2.firstDay.tip')} onDismiss={dismissTip} />
-        </View>
       )}
     </TabScreen>
   );

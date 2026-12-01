@@ -34,6 +34,10 @@ const ML_PER_FL_OZ = 29.5735;
 const G_PER_LB = 453.592;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+/** Calendar-free month for elapsed time: 30 days. */
+const MONTH = 30 * DAY;
 
 let prefsOverride: Partial<FormatPrefs> = {};
 
@@ -91,9 +95,11 @@ type DurationStyle = 'narrow' | 'short' | 'long';
 
 /**
  * A length of time in hours and minutes: "2h 10m" (narrow), "2 hr 10 min" (short),
- * "2 hours 10 minutes" (long). Rounds to the nearest minute; under a minute shows "0m".
+ * "2 hours 10 minutes" (long). Rounds to the nearest minute; under a minute shows "0m". From 24 hours it
+ * switches to days, weeks and months (see `formatLongDuration`).
  */
 export function formatDuration(ms: number, style: DurationStyle = 'narrow'): string {
+  if (ms >= DAY) return formatLongDuration(ms, style);
   const totalMinutes = Math.max(0, Math.round(ms / MINUTE));
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -124,6 +130,35 @@ export function formatDuration(ms: number, style: DurationStyle = 'narrow'): str
   }
   if (showHours && showMinutes) return i18n.t('units.duration.narrow.hoursMinutes', values);
   return showHours ? i18n.t('units.duration.narrow.hours', values) : i18n.t('units.duration.narrow.minutes', values);
+}
+
+type BigUnit = 'months' | 'weeks' | 'days' | 'hours';
+const BIG_UNITS: { unit: BigUnit; ms: number }[] = [
+  { unit: 'months', ms: MONTH },
+  { unit: 'weeks', ms: WEEK },
+  { unit: 'days', ms: DAY },
+  { unit: 'hours', ms: HOUR },
+];
+
+function durationUnit(unit: BigUnit, n: number, style: DurationStyle): string {
+  const value = formatNumber(n);
+  if (unit === 'hours' && style !== 'long') return i18n.t(`units.duration.${style}.hours`, { hours: value });
+  return i18n.t(`units.duration.${style}.${unit}`, { count: n, value });
+}
+
+/**
+ * A day or more: the largest unit plus the next one down, so 203 hours reads "1w 1d" rather than "203h"
+ * ("8d 11h", "1w 1d", "2mo 1w"). The smaller unit is dropped when it's zero; a month is 30 days.
+ */
+function formatLongDuration(ms: number, style: DurationStyle): string {
+  const i = BIG_UNITS.findIndex((u) => ms >= u.ms);
+  const big = BIG_UNITS[i];
+  const next = BIG_UNITS[i + 1];
+  const count = Math.floor(ms / big.ms);
+  const rest = Math.floor((ms - count * big.ms) / next.ms);
+  const first = durationUnit(big.unit, count, style);
+  if (rest === 0) return first;
+  return i18n.t(`units.duration.${style}.pair`, { first, second: durationUnit(next.unit, rest, style) });
 }
 
 /** A countdown in minutes and seconds, e.g. "0:45" (sign-in pause, resend timers). */
