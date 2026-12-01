@@ -98,11 +98,52 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - priority: medium
   - workload: Hard
 
+### Figma: widgets, Live Activity and Dynamic Island designs
+
+  - tags: [M6, @tobi, needs-design]
+  - priority: medium
+  - workload: Normal
+  - steps:
+    - [ ] Home screen widgets: small and medium (time since, next nap, quick-log)
+    - [ ] Lock screen widgets: circular, rectangular and inline
+    - [ ] Live Activity lock screen banner for a running sleep or nursing timer
+    - [ ] Dynamic Island compact, expanded and minimal views
+    - [ ] Light, dark and long German variants
+    ```md
+    Discussed 2026-11-22. Design before building; widgets stay free.
+    ```
+
 ### Home screen and lock screen widgets
 
   - tags: [M6, @tobi]
-  - priority: low
+  - priority: medium
   - workload: Hard
+    ```md
+    Build with expo-widgets (development builds only). Strings from en resources. Needs the Figma card above. Refresh when the app is closed needs silent push (M4).
+    ```
+
+### Live Activity and Dynamic Island for running timers
+
+  - tags: [M6, @tobi]
+  - priority: medium
+  - workload: Hard
+  - steps:
+    - [ ] Check Expo docs: expo-widgets vs expo-live-activity vs a local Swift module
+    - [ ] Start, update and end the activity from the sleep and nursing timers
+    - [ ] Stop and switch-side actions from the lock screen and Dynamic Island
+    - [ ] Fallback when iOS ends the activity after 8 hours (long night sleep)
+    ```md
+    Proposed 2026-11-22. iPhone 14 Pro and later for Dynamic Island; lock screen banner works on all iOS 16.1+ phones. Needs M2 timers verified on a device first.
+    ```
+
+### AI: decide whether to add an assistant, and how
+
+  - tags: [M7, @tobi]
+  - priority: low
+  - workload: Normal
+    ```md
+    After launch. Ideas: weekly summary of logs, questions answered from the baby's data, via the Claude API called from Laravel. Decide opt-in consent, provider data terms (no training), medical-claim wording, cost per user and whether it is Plus-only. Not in the MVP (AGENTS.md).
+    ```
 
 ### Data export and account deletion
 

@@ -2,9 +2,9 @@
 
 **Goal:** A global baby tracker (naps, feeds, diapers, sleep predictions) that matches Huckleberry's free logging, beats it on trust, reliability and calm design, and gives nap prediction away honestly. Research: [docs/competitor/](docs/competitor/huckleberry.md) ([landscape](docs/competitor/landscape.md)).
 
-**Status:** M0 done · M1 build complete, device checks plus unit settings and `Accept-Language` open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 and M6 not started.
+**Status:** M0 done · M1 build complete, device checks plus unit settings and `Accept-Language` open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 and M6 not started · M7 (AI) exploring, after launch.
 
-_Last updated: 2026-11-21_
+_Last updated: 2026-11-28_
 
 ---
 
@@ -59,7 +59,20 @@ Wake-window engine from public pediatric age ranges, personalised from logs, cus
 
 Pricing model and paywall, opt-in notifications, widgets, data export and account deletion, privacy and children's-data compliance (GDPR and similar), first extra languages (French, German, Spanish, then Chinese Simplified; native review, store listings), crash reporting, store listing. Done = submitted to the App Store and Play Store.
 
+**Fast access: widgets and Dynamic Island.** Free for everyone (Huckleberry charges for widgets). Design first in Figma, then build with `expo-widgets` (SwiftUI, development builds only).
+- Home screen widgets (small and medium): time since last feed, sleep and nappy, next nap, quick-log buttons.
+- Lock screen widgets: time since last feed and next nap.
+- Live Activity for a running sleep or nursing timer: lock screen banner plus Dynamic Island compact, expanded and minimal views (iPhone 14 Pro and later), with stop and switch-side actions.
+- Widget and Live Activity text comes from the same `en` resources as the app.
+- Depends on: M2 timers verified on a device. Refreshing widgets with the app closed needs silent push (M4). A partner seeing the running timer needs timers synced while they run (M4).
+
 Started: account deletion (email-code confirmed, API and screen), data export screen (CSV and JSON via the share sheet; PDF not built), Plus screens (UI only, no purchase flow), TestFlight guide in `docs/ios-testing.md`. Not started: pricing decision, paywall purchase, widgets, crash reporting, privacy and GDPR review, extra languages.
+
+### M7: AI assistant — `exploring` (after launch)
+
+Optional AI features that use the baby's own logs, probably through the Claude API from Laravel (never from the app directly, so the key stays on the server). Ideas: a weekly plain-language summary of sleep and feeds, and answering questions like "why was today's nap short?" from logged data. Done = one AI feature shipped behind an explicit opt-in.
+
+Before building: (1) privacy and consent: sending baby data to an outside provider must be opt-in and covered by the GDPR and children's-data review (M6); (2) medical-claim wording: answers must not read as medical advice, and must say when to ask a doctor; (3) cost per user, which likely puts it in Plus; (4) translated output for every supported language. Currently out of the MVP (`AGENTS.md`); revisit after launch.
 
 ---
 
@@ -77,3 +90,5 @@ Started: account deletion (email-code confirmed, API and screen), data export sc
 - **Privacy:** baby data is sensitive. Decide hosting region and retention policy before launch. Current host is Hostinger shared hosting; check it is adequate for a global launch.
 - **Competitor pricing data is unreliable.** Verify in the stores before committing to price points.
 - **Localisation:** every new screen from M1 on must be translatable (no hard-coded text). Outfit has no Chinese glyphs, and a Chinese UI is not the same as launching in mainland China; see risks in [docs/i18n.md](docs/i18n.md).
+- **AI (M7):** baby data leaving our servers for an AI provider is a privacy and trust risk. Opt-in only, no training on user data, and decide before building whether the summary is worth that.
+- **Live Activities:** iOS limits how often they update and ends them after 8 hours (12 on the lock screen), so long night sleep timers need a fallback.
