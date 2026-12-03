@@ -25,6 +25,60 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ## Todo
 
+### Upgrade to the paid Apple Developer Program (Individual)
+
+  - tags: [M2, @tobi]
+  - priority: medium
+  - workload: Easy
+    ```md
+    Today: free Apple ID (Personal Team). Installs by cable only, expire after 7 days, no push, no Sign in with Apple, no TestFlight. Upgrade once the Apple-independent work is built. Unblocks: iOS silent push and notifications, Live Activity push updates, Sign in with Apple (.p8 key, Team ID), universal links for invites, TestFlight for testers. Decided 2026-12-04.
+    ```
+
+### Real-time partner updates with silent push
+
+  - tags: [M4, @tobi]
+  - priority: high
+  - workload: Hard
+  - steps:
+    - [ ] Store Expo push tokens per device
+    - [ ] Send a silent push to other members when a change is saved (in the request; no queue workers on shared hosting)
+    - [ ] App runs catch-up sync when woken; keep 30-second polling as the fallback
+    - [ ] Test on Android first (free Firebase project); iOS needs the paid Apple account
+    - [ ] Keep it light: at most one push per baby per minute, only to other members' phones, skip phones with the app open, empty payload (no baby data)
+    ```md
+    Partner updates arrive only by 30-second polling while the app is open. Chosen over Reverb/WebSockets (2026-12-03). Also lets widgets refresh with the app closed (M6). Needs the dev build.
+    ```
+
+### Sync running timers so a partner sees them
+
+  - tags: [M4, @tobi]
+  - priority: high
+  - workload: Hard
+    ```md
+    Timer starts stay on the device until stopped today. Also needed for a partner's Live Activity (M6).
+    ```
+
+### Multi-device sync: conflict handling and loss-proof tests
+
+  - tags: [M4, @tobi]
+  - priority: high
+  - workload: Extreme
+    ```md
+    Two phones logging the same baby at once: no lost or duplicated entries, deletes stay deleted. Needs the dev build.
+    ```
+
+### Verify invites in production
+
+  - tags: [M4, @tobi]
+  - priority: high
+  - workload: Easy
+  - steps:
+    - [ ] Confirm the baby_invites migration ran on production
+    - [ ] Send a real invite email and accept it on a second phone
+    ```md
+    v0.7.0 deployed 2026-12-01; the production table and email delivery are unchecked.
+    ```
+
 ### API locale support: user.locale, Accept-Language, api/lang, localised push text
 
   - tags: [M1, @tobi]
@@ -38,26 +92,14 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     Not started: no Accept-Language middleware yet. Errors return codes, not display sentences. Push text uses the recipient's locale.
     ```
 
-### Settings: units (ml/oz, kg/lb), date format, diaper/nappy wording
+### Settings: date format
 
   - tags: [M1, @tobi]
-  - priority: medium
-  - workload: Normal
+  - priority: low
+  - workload: Easy
     ```md
-    Not started. format.ts already has VolumeUnit and WeightUnit types; no setting or storage yet.
+    Split from the units card. Not required to close M1.
     ```
-
-### Caregiver invites and shared baby access
-
-  - tags: [M4, @tobi]
-  - priority: high
-  - workload: Hard
-
-### Multi-device sync: conflict handling and loss-proof tests
-
-  - tags: [M4, @tobi]
-  - priority: high
-  - workload: Extreme
 
 ### Multiple children and twins, trend comparison
 
@@ -186,6 +228,20 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ## In Progress
 
+### Native dev build: eas.json, Android package, EAS login
+
+  - tags: [M2, @tobi]
+  - priority: high
+  - workload: Normal
+  - steps:
+    - [ ] Pick the Android package name and set it in app.json
+    - [ ] Add eas.json (development, preview, production profiles)
+    - [ ] Renew the expired EAS login (also blocks OTA updates)
+    - [ ] Build and install a development build on an iPhone (free Personal Team, re-install every 7 days) and an Android phone
+    ```md
+    Unblocks device checks for M1, M2 and M3, real Face ID and fingerprint, widgets and Live Activities, and half of Apple/Google sign-in. Do first.
+    ```
+
 ### i18n foundation: i18next, expo-localization, en resources, format helpers
 
   - tags: [M1, @tobi]
@@ -211,7 +267,6 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     ```md
     Replace pre-formatted sample strings ('2h 10m', 'Window until 2:10 pm') with timestamps/ms/ml formatted at render. Greeting uses t().
     ```
-
 
 ### Verify onboarding and quick unlock on devices
 
@@ -290,18 +345,38 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     - [ ] API: POST /api/v1/auth/{apple|google}, verify ID token, social_accounts table, link by verified email only
     - [ ] App: expo-apple-authentication (iOS only) and @react-native-google-signin/google-signin
     ```md
-    **Blocked** on Apple .p8 / Team ID, Google client IDs, Android package and eas.json, not on code. Apple sends name/email only on first sign-in: send them to the API then. Account deletion must revoke the Apple token (needs the .p8). Moved from M1 to M2 on 2026-11-21 so it no longer gates M1.
-    ```
-
-### Quick unlock settings need design
-
-  - tags: [M2, @tobi, needs-design, blocked]
-  - priority: medium
-    ```md
-    Design change PIN, biometrics toggle, and turn quick unlock off.
+    **Blocked** on the paid Apple Developer Program (see card), Apple .p8 / Team ID, Google client IDs, Android package and eas.json, not on code. Apple sends name/email only on first sign-in: send them to the API then. Account deletion must revoke the Apple token (needs the .p8). Moved from M1 to M2 on 2026-11-21 so it no longer gates M1.
     ```
 
 ## Done
+
+### Caregiver invites by email or link, accept flow and viewer role (v0.7.0)
+
+  - tags: [M4, @tobi]
+    ```md
+    69b095f. baby_invites (single-use codes, 7 days, caregiver or viewer), resend, cancel, members, remove, leave; /invite/{code} page; Family tab, invite sheet, join and accept screens; viewers can't log or edit. Simulator-verified against the local API; deployed 2026-12-01.
+    ```
+
+### Password set, change and sign-in; lock-screen method choice (v0.6.0)
+
+  - tags: [M2, @tobi]
+    ```md
+    POST /v1/me/password-code and PUT /v1/me/password; settings/password.tsx; lock screen offers Password, PIN or Face ID. Deployed 2026-11-25. Password change not tested end to end on a device.
+    ```
+
+### Security & Sign-In settings: change PIN, biometrics, auto-lock (v0.6.0)
+
+  - tags: [M2, @tobi]
+    ```md
+    Replaces the "Quick unlock settings need design" card. settings/security.tsx: change PIN, biometrics toggle, auto-lock timing, lock on exit. Deployed 2026-11-25. Not checked on a device.
+    ```
+
+### Settings: units (ml/oz, kg/lb) and diaper/nappy wording
+
+  - tags: [M1, @tobi]
+    ```md
+    Built 2026-11-19 in settings/language.tsx via useFormatPrefs; used by Feed, Growth, Today, Insights and entry screens. Date format setting not built (separate Todo card).
+    ```
 
 ### Replace sample next-nap data on Home with the engine
 
@@ -453,14 +528,12 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     Done: ULID ids, baby_user pivot with owner/caregiver role (ready for M4), soft deletes, /api/v1/babies CRUD, BabyPolicy (strangers get 404, only owner deletes).
     ```
 
-
 ### Commit the Home UI, theme and Uniwind work
 
   - tags: [M1, @tobi]
   - priority: high
   - workload: Easy
   - due: 2026-11-15
-
 
 ### Hostinger deploy pipeline with SSH auto-deploy
 

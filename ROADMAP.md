@@ -2,9 +2,13 @@
 
 **Goal:** A global baby tracker (naps, feeds, diapers, sleep predictions) that matches Huckleberry's free logging, beats it on trust, reliability and calm design, and gives nap prediction away honestly. Research: [docs/competitor/](docs/competitor/huckleberry.md) ([landscape](docs/competitor/landscape.md)).
 
-**Status:** M0 done · M1 build complete, device checks plus unit settings and `Accept-Language` open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 and M6 not started · M7 (AI) exploring, after launch.
+**Status:** M0 done · M1 built, device checks and `Accept-Language` open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; real-time sync next) · M6 small pieces started · M7 (AI) exploring, after launch.
 
-_Last updated: 2026-11-28_
+**Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: prediction engine tests, `Accept-Language`, pricing decision.
+
+**Apple account plan (2026-12-04):** build the Apple-independent work first on the free Apple ID (Personal Team) and Android, then upgrade to the paid Individual membership for iOS push, Sign in with Apple, universal links and TestFlight.
+
+_Last updated: 2026-12-04_
 
 ---
 
@@ -21,11 +25,11 @@ _Last updated: 2026-11-28_
 ### M1: Accounts, baby setup and quick unlock — `in progress`
 
 The [Nov 21 onboarding designs](https://www.figma.com/design/uRRG0z2UlrjjeuCzmTUE4G?node-id=429-2) define the intro, email-code sign-in and account creation, optional device-only quick unlock, and five baby setup steps through the first prediction and Today. Quick unlock includes PIN creation and confirmation, biometric enrolment, the root lock gate, persistent retry pauses and email-code recovery. 
-Device verification covers new and returning accounts, OTP paste and autofill, PIN retry and recovery, and Face ID or fingerprint in native builds. Unit settings and the `Accept-Language` work stay on [the board](TASKS.md).
+Device verification covers new and returning accounts, OTP paste and autofill, PIN retry and recovery, and Face ID or fingerprint in native builds. The `Accept-Language` work stays on [the board](TASKS.md).
 
-**Built (v0.5.0):** intro, email-code sign-in and sign-up, five-step baby setup with first prediction, PIN, biometrics, root lock gate with persistent lockout, email-code PIN recovery, babies API, Home header and greeting on real account and baby data, i18n foundation.
+**Built (v0.5.0):** intro, email-code sign-in and sign-up, five-step baby setup with first prediction, PIN, biometrics, root lock gate with persistent lockout, email-code PIN recovery, babies API, Home header and greeting on real account and baby data, i18n foundation, unit and wording settings (ml/oz, kg/lb, nappy/diaper; 2026-11-19).
 
-**Blocking M1 done:** (1) device verification of onboarding and quick unlock on iOS and Android native builds, including physical Face ID or fingerprint and OTP autofill; (2) i18n and Home checks on a real device; (3) unit settings (ml/oz, kg/lb, diaper/nappy wording), not started; (4) `Accept-Language` middleware and localised mail and push, not started.
+**Blocking M1 done:** (1) device verification of onboarding and quick unlock on iOS and Android native builds, including physical Face ID or fingerprint and OTP autofill; (2) i18n and Home checks on a real device; (3) `Accept-Language` middleware and localised mail and push, not started. A date format setting is not built and is not required for M1.
 
 **Moved to M2 (2026-11-21):** Sign in with Apple and Google (blocked on Apple .p8 / Team ID, Google client IDs, an Android package name and `eas.json`) and quick unlock settings (change PIN, biometrics toggle, turn off; needs design).
 
@@ -33,9 +37,9 @@ Device verification covers new and returning accounts, OTP paste and autofill, P
 
 Events table and API; quick-log for sleep, feeds and diapers; live sleep and nursing timers with left/right side; edit, delete and backdate; offline-first queue; Home tiles driven by real data. Also carried in from M1: Sign in with Apple and Google, and quick unlock settings. Done = a parent can run a full day on Nappa without touching sample data.
 
-**Built:** events table and idempotent `PUT /v1/babies/{baby}/events/{id}` with a per-baby change feed; SQLite store with outbox and catch-up; quick-log and log screens for every type; sleep and nursing timers with side switching; edit, delete and backdate; Today driven by real events and the 7-day average.
+**Built:** events table and idempotent `PUT /v1/babies/{baby}/events/{id}` with a per-baby change feed; SQLite store with outbox and catch-up; quick-log and log screens for every type; sleep and nursing timers with side switching; edit, delete and backdate; Today driven by real events and the 7-day average. v0.6.0 (2026-11-25, deployed): Security & Sign-In settings (change PIN, biometrics, auto-lock, lock on exit), password set and change, password sign-in, and a Password/PIN/Face ID choice on the lock screen.
 
-**Blocking M2 done:** run the full-day acceptance on development builds (create, edit, delete, backdate, timer completion, reopen, offline retry, two-device catch-up). The native SQLite tests (migration, persistence, account isolation) are not written, and the API suite has only run on SQLite, not MySQL (production). Timer starts stay on the device until stopped, so a partner does not see a running timer; this is acceptable for M2 and matters for M4.
+**Blocking M2 done:** run the full-day acceptance on development builds (create, edit, delete, backdate, timer completion, reopen, offline retry, two-device catch-up). The native SQLite tests (migration, persistence, account isolation) are not written, and the API suite has only run on SQLite, not MySQL (production). Password change has not been tested end to end on a device. Timer starts stay on the device until stopped, so a partner does not see a running timer; this is acceptable for M2 and matters for M4.
 
 ### M3: Timeline, history and more log types — `in progress` (UI built ahead of schedule)
 
@@ -43,11 +47,13 @@ Day view, daily summaries and charts; then pumping, solids, medication, growth a
 
 **Built on local events:** Timeline tab, Insights tab with day totals and trends, Growth screen, and log screens for pumping, solids, medicine, growth and activity. **Open:** device verification, a check of charts and summaries against a week of real data, and confirming each new type syncs through the events API (`EventPayload` rule) and exports.
 
-### M4: Caregivers and multi-child — `todo` (groundwork only)
+### M4: Caregivers and multi-child — `in progress` (invites shipped in v0.7.0)
 
 Invite and share a baby between caregivers, conflict-safe sync across devices, multiple children and twins, trend comparison. Done = two phones logging the same baby with no lost or duplicated entries.
 
-Built (2026-11-29; end-to-end in the simulator 2026-11-30, not yet on a device): owner, caregiver and viewer roles (viewers can't log or edit); invites by email or shared link/code (single use, 7 days) with resend and cancel; `/invite/{code}` web page that opens the app; accept screen (also finishes onboarding for a new partner); Family tab lists members and waiting invites, owner removes people, others leave; sync drops changes the server refuses and forgets babies the account left. Not built: universal links (needs the Apple Team ID), app store links on the invite page, the free-plan one-partner limit, twins and trend comparison.
+Built (2026-11-29; end-to-end in the simulator 2026-11-30, not yet on a device): owner, caregiver and viewer roles (viewers can't log or edit); invites by email or shared link/code (single use, 7 days) with resend and cancel; `/invite/{code}` web page that opens the app; accept screen (also finishes onboarding for a new partner); Family tab lists members and waiting invites, owner removes people, others leave; sync drops changes the server refuses and forgets babies the account left. Deployed as v0.7.0 (2026-12-01); the production invites table and invite email delivery are not yet checked.
+
+**Next in M4:** partner updates arrive only by 30-second polling while the app is open. Build silent push (Expo push wakes the partner's app to run catch-up sync; chosen over Reverb/WebSockets because of shared hosting), sync running timers so a partner sees them, and conflict and loss-proof tests across two devices. Not built: universal links (needs the Apple Team ID), app store links on the invite page, the free-plan one-partner limit, multiple children and twins, trend comparison.
 
 ### M5: Nap prediction — `in progress` (first version on the client)
 
