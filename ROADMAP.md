@@ -4,7 +4,7 @@
 
 **Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; real-time sync next) · M6 small pieces started · M7 (AI) exploring, after launch.
 
-**Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: prediction engine tests, pricing decision.
+**Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: pricing decision.
 
 **Apple account plan (2026-12-04):** build the Apple-independent work first on the free Apple ID (Personal Team) and Android, then upgrade to the paid Individual membership for iOS push, Sign in with Apple, universal links and TestFlight.
 
@@ -59,7 +59,7 @@ Built (2026-11-29; end-to-end in the simulator 2026-11-30, not yet on a device):
 
 Wake-window engine from public pediatric age ranges, personalised from logs, custom windows, a "why this time" explanation, and a wake-window report. Home's next-nap card switches from sample data to the engine. Done = predictions shown and explained for babies from 2 months.
 
-**Built:** `lib/prediction.ts` (no prediction under 8 weeks, age-based first window, then the median of recent wake windows), "Why this time" and sources screens, Home next-nap card on the engine, local nap reminder. **Open:** custom wake windows, the wake-window report, citing the pediatric ranges in a repo doc (ranges are sourced only in a code comment), tests for the engine (none yet), and wiring the reminder toggles to scheduling (they only request permission today).
+**Built:** `lib/prediction.ts` (no prediction under 8 weeks, age-based first window, then the median of recent wake windows), "Why this time" and sources screens, Home next-nap card on the engine, local nap reminder. **Tested (2026-12-04):** 23 unit tests for `lib/prediction.ts`. **Open:** custom wake windows, the wake-window report, citing the pediatric ranges in a repo doc (ranges are sourced only in a code comment), a rule for windows that are long past (no logs for a day shows "Nap time now"), and wiring the reminder toggles to scheduling (they only request permission today).
 
 ### M6: Launch readiness — `todo` (small pieces started)
 

@@ -309,7 +309,8 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     - [x] Age-based window and median personalisation; none under 8 weeks
     - [x] Why this time and sources screens
     - [x] Local nap reminder via scheduleReminder
-    - [ ] Unit tests for prediction.ts (none exist)
+    - [x] Unit tests for prediction.ts (23 tests, run in 4 time zones; 2026-12-04)
+    - [ ] Decide what happens when the predicted window is long past (no logs for a day): today it shows "Nap time now"
     - [ ] Custom wake windows
     - [ ] Wake-window report
     - [ ] Wire notification toggles to scheduling and cancel stale reminders
