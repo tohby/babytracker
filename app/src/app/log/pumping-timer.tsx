@@ -1,12 +1,13 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { useLogContext } from '@/components/log/use-log-context';
 import { StackScreen } from '@/components/screen';
 import { TimerCard } from '@/components/tracking/timer-card';
 import { SyncStatus } from '@/components/ui/sync-status';
 import { useToast } from '@/components/ui/toast';
 import { timerElapsedMs } from '@/data/log-events';
-import { useLogStore } from '@/data/log-store';
+import { useBabyTimer, useLogStore } from '@/data/log-store';
 import { useNow } from '@/hooks/use-now';
 import { formatDuration, formatTime, formatTimer } from '@/lib/format';
 
@@ -18,7 +19,10 @@ export default function PumpingTimerScreen() {
   const { t } = useTranslation('log');
   const now = useNow(1000);
   const toast = useToast();
-  const { timer, pauseTimer, resumeTimer, stopTimer, remove } = useLogStore();
+  const params = useLocalSearchParams<{ baby?: string }>();
+  const { babyId } = useLogContext({ allowBoth: false, babyId: params.baby });
+  const { remove } = useLogStore();
+  const { timer, pause, resume, stop: stopTimer } = useBabyTimer(babyId);
   const running = timer?.kind === 'pumping' ? timer : null;
   const elapsed = running ? timerElapsedMs(running, now) : 0;
   return (
@@ -30,7 +34,7 @@ export default function PumpingTimerScreen() {
         started={running ? t('pumpingSheet.started', { time: formatTime(running.startedAt) }) : ''}
         elapsed={formatTimer(elapsed)}
         elapsedLabel={formatDuration(elapsed, 'long')}
-        onPauseResume={running?.pausedAt ? resumeTimer : pauseTimer}
+        onPauseResume={running?.pausedAt ? resume : pause}
         onStop={() => {
           const saved = stopTimer({ pumping: { side: 'both', amountMl: 0 } });
           router.back();

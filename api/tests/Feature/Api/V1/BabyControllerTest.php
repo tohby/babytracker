@@ -2,6 +2,7 @@
 
 use App\Models\Baby;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
 function babyFor(User $user, string $role = Baby::ROLE_OWNER, array $attributes = []): Baby
@@ -87,6 +88,63 @@ describe('store', function () {
         'too long ago' => [['birth_date' => now()->subYears(7)->toDateString()], 'birth_date', 'after_or_equal'],
         'unknown timezone' => [['timezone' => 'Mars/Olympus'], 'timezone', 'timezone'],
     ]);
+});
+
+describe('twins', function () {
+    $newTwin = fn (string $twinOf) => ['name' => 'Ben', 'birth_date' => '2026-07-01', 'timezone' => 'Africa/Lagos', 'twin_of' => $twinOf];
+
+    test('adding a twin links both babies in one group', function () use ($newTwin) {
+        $user = User::factory()->create();
+        $ada = babyFor($user);
+        Sanctum::actingAs($user);
+
+        $response = $this->postJson(route('api.v1.babies.store'), $newTwin($ada->id))->assertCreated();
+
+        $group = $response->json('data.twin_group');
+        expect($group)->not->toBeNull()
+            ->and($ada->fresh()->twin_group)->toBe($group);
+        $this->getJson(route('api.v1.babies.index'))->assertJsonPath('data.0.twin_group', $group)->assertJsonPath('data.1.twin_group', $group);
+    });
+
+    test('a third baby joins the existing group (triplets)', function () use ($newTwin) {
+        $user = User::factory()->create();
+        $ada = babyFor($user, attributes: ['twin_group' => $group = (string) Str::ulid()]);
+        babyFor($user, attributes: ['twin_group' => $group]);
+        Sanctum::actingAs($user);
+
+        $this->postJson(route('api.v1.babies.store'), $newTwin($ada->id))->assertCreated()->assertJsonPath('data.twin_group', $group);
+    });
+
+    test('a baby without twin_of is single', function () {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson(route('api.v1.babies.store'), ['name' => 'Ada', 'birth_date' => '2026-07-01', 'timezone' => 'Africa/Lagos'])
+            ->assertCreated()->assertJsonPath('data.twin_group', null);
+    });
+
+    test('cannot link to someone else’s baby', function () use ($newTwin) {
+        $stranger = babyFor(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson(route('api.v1.babies.store'), $newTwin($stranger->id))
+            ->assertUnprocessable()->assertJsonPath('code', 'twin_not_found');
+        expect(Baby::count())->toBe(1)->and($stranger->fresh()->twin_group)->toBeNull();
+    });
+
+    test('a viewer cannot link a twin to a baby they only view', function () use ($newTwin) {
+        $user = User::factory()->create();
+        $viewed = babyFor($user, Baby::ROLE_VIEWER);
+        Sanctum::actingAs($user);
+
+        $this->postJson(route('api.v1.babies.store'), $newTwin($viewed->id))->assertForbidden();
+        expect(Baby::count())->toBe(1);
+    });
+
+    test('rejects a twin_of that is not an id', function () use ($newTwin) {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson(route('api.v1.babies.store'), $newTwin('not-an-id'))->assertUnprocessable()->assertJsonPath('code', 'validation_failed');
+    });
 });
 
 describe('show', function () {

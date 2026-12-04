@@ -127,5 +127,16 @@
       "title": "{{name}} is napping",
       "started": "Started {{time}}"
     }
+  },
+  "twins": {
+    "title": "{{names}}",
+    "nextNap": "{{name}} · next nap",
+    "napping": "{{name}} · napping",
+    "sinceLast": "Since last · both",
+    "lastFeed": "Last feed",
+    "napsToday": "Naps today",
+    "perBaby": "{{name}} {{value}}",
+    "noFeeds": "No feeds yet",
+    "tileA11y": "{{label}}: {{value}}. {{detail}}"
   }
 }

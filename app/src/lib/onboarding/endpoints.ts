@@ -8,6 +8,8 @@ export type Baby = {
   timezone: string;
   feeding_method: FeedingMethod | null;
   usual_wake_time: string | null;
+  /** Shared by twins (or triplets); null for a single baby. */
+  twin_group: string | null;
   role?: string;
 };
 
@@ -17,6 +19,8 @@ type BabyInput = {
   timezone: string;
   feeding_method: FeedingMethod | null;
   usual_wake_time?: string | null;
+  /** Link the new baby as a twin of this one (create only). */
+  twin_of?: string;
 };
 
 /** Profile, baby and onboarding progress (api/routes/api.php). */

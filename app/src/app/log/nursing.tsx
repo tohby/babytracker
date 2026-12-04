@@ -1,6 +1,7 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { LogTargetPicker } from '@/components/log/log-target-picker';
 import { useLogContext } from '@/components/log/use-log-context';
 import { StackScreen } from '@/components/screen';
 import { SideToggle, type Side } from '@/components/tracking/side-toggle';
@@ -9,17 +10,20 @@ import { InsightCard } from '@/components/ui/insight-card';
 import { SyncStatus } from '@/components/ui/sync-status';
 import { useToast } from '@/components/ui/toast';
 import { timerElapsedMs, timerSideMs } from '@/data/log-events';
-import { useLogStore } from '@/data/log-store';
+import { useBabyTimer, useLogStore } from '@/data/log-store';
 import { useNow } from '@/hooks/use-now';
 import { formatDuration, formatTime, formatTimer, formatTimerShort } from '@/lib/format';
 
 /** V2-D06 Nursing timer: Timer card with the Side toggle, a "start on the … next time" hint, honest sync line. */
 export default function NursingScreen() {
   const { t } = useTranslation('log');
-  const { babyId, events } = useLogContext();
+  const params = useLocalSearchParams<{ baby?: string }>();
+  const logContext = useLogContext({ allowBoth: false, babyId: params.baby });
+  const { babyId, events } = logContext;
   const now = useNow(1000);
   const toast = useToast();
-  const { timer, startTimer, switchSide, pauseTimer, resumeTimer, stopTimer, remove } = useLogStore();
+  const { startTimer, remove } = useLogStore();
+  const { timer, switchSide, pause, resume, stop: stopTimer } = useBabyTimer(babyId);
   const running = timer?.kind === 'nursing' ? timer : null;
   const last = events.find((e) => e.nursing);
   const suggested: Side = last?.nursing?.lastSide === 'left' ? 'right' : 'left';
@@ -33,6 +37,7 @@ export default function NursingScreen() {
   };
   return (
     <StackScreen title={t('nursing.title')}>
+      {!running && <LogTargetPicker context={logContext} />}
       <TimerCard
         kind="nursing"
         paused={!!running?.pausedAt}
@@ -40,7 +45,7 @@ export default function NursingScreen() {
         started={running ? t('nursing.started', { time: formatTime(running.startedAt), left: formatTimerShort(sides.left), right: formatTimerShort(sides.right) }) : t('nursing.notStarted')}
         elapsed={formatTimer(elapsed)}
         elapsedLabel={formatDuration(elapsed, 'long')}
-        onPauseResume={running?.pausedAt ? resumeTimer : pauseTimer}
+        onPauseResume={running?.pausedAt ? resume : pause}
         onStop={stop}>
         <SideToggle
           active={running?.side ?? null}

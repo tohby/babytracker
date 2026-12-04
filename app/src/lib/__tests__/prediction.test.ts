@@ -28,7 +28,7 @@ function sleep(start: number, minutes: number | null, extra: Partial<LogEvent> =
 }
 
 function feed(time: number): LogEvent {
-  return { ...sleep(time, null), type: 'bottle', bottle: { amountMl: 120, milk: 'formula' } } as LogEvent;
+  return { ...sleep(time, null), type: 'feed', bottle: { amountMl: 120, milk: 'formula' } };
 }
 
 /** Sleeps separated by the given wake windows (minutes), each sleep `napMinutes` long, starting at `first`. */

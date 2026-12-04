@@ -23,6 +23,8 @@ class BabyResource extends JsonResource
             'timezone' => $this->timezone,
             'feeding_method' => $this->feeding_method,
             'usual_wake_time' => $this->usual_wake_time ? substr($this->usual_wake_time, 0, 5) : null,
+            // Babies with the same group are twins (or triplets); null for a single baby.
+            'twin_group' => $this->twin_group,
             // The signed-in user's role for this baby, when loaded through user->babies().
             'role' => $this->whenPivotLoaded('baby_user', fn () => $this->pivot->role),
             'created_at' => $this->created_at?->toIso8601String(),

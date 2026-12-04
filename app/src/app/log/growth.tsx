@@ -20,7 +20,8 @@ function parse(text: string): number | null {
 /** V2-D15 Growth (`Sheet content/Growth`). Stores grams and millimetres; kg·cm / lb·in is display only. */
 export default function GrowthSheet() {
   const { t } = useTranslation('log');
-  const { babyId, name, events } = useLogContext();
+  const logContext = useLogContext({ allowBoth: false });
+  const { babyId, name, events } = logContext;
   const { prefs, update } = useFormatPrefs();
   const imperial = prefs.weightUnit === 'lb';
   const [weight, setWeight] = useState('');
@@ -37,6 +38,7 @@ export default function GrowthSheet() {
   const toMm = (n: number) => Math.round(imperial ? n * 25.4 : n * 10);
   return (
     <LogForm
+      context={logContext}
       title={t('growthSheet.title')}
       subtitle={last ? t('growthSheet.subtitle', { name, date: formatDate(last.startAt, { day: 'numeric', month: 'short' }) }) : t('growthSheet.subtitleFirst', { name })}
       saveLabel={t('growthSheet.save')}

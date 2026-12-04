@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +12,7 @@ import { StateView } from '@/components/ui/state-view';
 import { SyncStatus } from '@/components/ui/sync-status';
 import { Text } from '@/components/ui/text';
 import { timerElapsedMs } from '@/data/log-events';
-import { useLogStore } from '@/data/log-store';
+import { useBabyTimer } from '@/data/log-store';
 import { useNow } from '@/hooks/use-now';
 import { ageLabel } from '@/lib/age-label';
 import { formatDuration, formatTime, formatTimer } from '@/lib/format';
@@ -21,9 +21,10 @@ import { startOfDay } from '@/lib/log-summary';
 /** V2-D03 Sleep timer: sleep Hero with glass top bar, big timer, typical length, Pause and "She's awake". */
 export default function SleepTimerScreen() {
   const { t } = useTranslation('log');
-  const { baby, events } = useLogContext();
+  const params = useLocalSearchParams<{ baby?: string }>();
+  const { baby, events, twins } = useLogContext({ allowBoth: false, babyId: params.baby });
   const now = useNow(1000);
-  const { timer, pauseTimer, resumeTimer, stopTimer } = useLogStore();
+  const { timer, pause, resume, stop: stopTimer } = useBabyTimer(baby?.id);
   if (!timer || timer.kind !== 'sleep') {
     return (
       <HeroScreen tone="sleep" mascot="standing" heroHeight={300}>
@@ -42,7 +43,9 @@ export default function SleepTimerScreen() {
     <HeroScreen tone="sleep" mascot="sleeping">
       <View className="gap-xs">
         <Text variant="body" tone="secondary">
-          {t('sleepTimer.started', { n: napN, time: formatTime(timer.startedAt) })}
+          {twins.length && baby
+            ? t('sleepTimer.startedFor', { name: baby.name, n: napN, time: formatTime(timer.startedAt) })
+            : t('sleepTimer.started', { n: napN, time: formatTime(timer.startedAt) })}
         </Text>
         <Text variant="numeric-timer" tone={timer.pausedAt ? 'tertiary' : 'primary'} tabular accessibilityRole="timer" accessibilityLabel={formatDuration(elapsed, 'long')}>
           {formatTimer(elapsed)}
@@ -59,7 +62,7 @@ export default function SleepTimerScreen() {
       </Card>
       <SyncStatus state="offline" label={t('sleepTimer.local')} />
       <View className="flex-row gap-sm">
-        <Button className="flex-1" hierarchy="secondary" label={timer.pausedAt ? t('timer.resume') : t('timer.pause')} onPress={timer.pausedAt ? resumeTimer : pauseTimer} />
+        <Button className="flex-1" hierarchy="secondary" label={timer.pausedAt ? t('timer.resume') : t('timer.pause')} onPress={timer.pausedAt ? resume : pause} />
         <Button className="flex-1" label={t('sleepTimer.awake')} onPress={stop} />
       </View>
     </HeroScreen>

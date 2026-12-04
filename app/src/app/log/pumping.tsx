@@ -18,9 +18,10 @@ import { recentAmounts } from '@/lib/log-summary';
 /** V2-D12 Pumping (`Sheet content/Pumping`): Manual entry, or start a pumping timer. */
 export default function PumpingSheet() {
   const { t } = useTranslation('log');
-  const { babyId, name, events } = useLogContext();
+  const logContext = useLogContext({ allowBoth: false });
+  const { babyId, name, events, busy } = logContext;
   const { prefs, update } = useFormatPrefs();
-  const { startTimer, timer } = useLogStore();
+  const { startTimer } = useLogStore();
   const [mode, setMode] = useState<'timer' | 'manual'>('manual');
   const [side, setSide] = useState<PumpSide>('both');
   const amounts = events.filter((e) => e.pumping).map((e) => e.pumping!.amountMl);
@@ -29,15 +30,16 @@ export default function PumpingSheet() {
   const timerMode = mode === 'timer';
   return (
     <LogForm
+      context={logContext}
       title={t('pumpingSheet.title')}
       subtitle={t('pumpingSheet.subtitle', { name })}
       saveLabel={timerMode ? t('pumpingSheet.start') : t('pumpingSheet.save')}
-      canSave={!!babyId && (!timerMode || !timer)}
+      canSave={!!babyId && (!timerMode || !busy)}
       savedMessage={(time) => t('saved.pumping', { time })}
       buildEvent={() => {
         if (timerMode) {
           startTimer('pumping', babyId);
-          router.replace('/log/pumping-timer');
+          router.replace({ pathname: '/log/pumping-timer', params: { baby: babyId } });
           return null;
         }
         return { babyId, type: 'pumping', startAt: new Date(at ?? Date.now()).toISOString(), pumping: { side, amountMl: Math.round(ml) }, loggedBy: '' };

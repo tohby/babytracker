@@ -58,9 +58,12 @@
   },
   "switcher": {
     "title": "Switch baby",
-    "subtitle": "Twins can be logged together from the Log sheet",
+    "subtitle": "Pick who you’re looking at. Twins can be shown together.",
     "detail": "{{age}}",
-    "addBaby": "Add a baby"
+    "both": "Both (twins)",
+    "bothDetail": "See {{names}} together",
+    "addBaby": "Add a baby",
+    "addBabyDetail": "Twins can be linked"
   },
   "caregiver": "Caregiver",
   "viewer": "Viewer",
@@ -143,5 +146,26 @@
     "tooManyBody": "Wait a few minutes, then try again.",
     "retry": "Try again",
     "close": "Close"
+  },
+  "addBabyScreen": {
+    "title": "Add a baby",
+    "heading": "Who else are we looking after?",
+    "subtitle": "Add another baby to {{name}}’s family",
+    "subtitleFirst": "Add a baby to your family",
+    "name": "Baby’s name",
+    "namePlaceholder": "Name",
+    "birthday": "Birthday",
+    "birthdayHint": "So predictions match their age.",
+    "twins": "Twins?",
+    "twinsDetail": "Link {{name}} with {{twin}} to log both at once",
+    "twinsDetailNoName": "Link with {{twin}} to log both at once",
+    "twinOf": "Twin of",
+    "linkedTitle": "{{name}} and {{twin}} will be linked",
+    "linkedBody": "Log for one or both from the switcher.",
+    "add": "Add {{name}}",
+    "addPlain": "Add baby",
+    "failed": "Couldn’t add the baby. Check your connection and try again.",
+    "twinNotAllowed": "You can only link a twin to a baby you can log for.",
+    "added": "{{name}} added"
   }
 }

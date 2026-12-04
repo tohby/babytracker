@@ -21,11 +21,27 @@ async function init(db: Database) {
 const initialized = dbPromise.then(async (db) => { await init(db); return db; });
 export function openLogDatabase() { return initialized; }
 
-export async function loadLocal(account: string) {
+/** Running timers are stored one row per baby, so twins can each have one. */
+const timerKey = (babyId: string) => `timer:${babyId}`;
+/** Before multi-child, one timer per account was stored under this key. */
+const LEGACY_TIMER_KEY = 'timer';
+
+export async function loadLocal(account: string): Promise<{ events: LogEvent[]; timers: RunningTimer[] }> {
   const db = await openLogDatabase();
   const rows = await db.getAllAsync<{ body: string }>('SELECT body FROM log_events WHERE account = ?', account);
-  const timer = await db.getFirstAsync<{ value: string }>('SELECT value FROM log_meta WHERE account = ? AND key = ?', account, 'timer');
-  return { events: rows.map((row) => JSON.parse(row.body) as LogEvent).filter((event) => !event.deletedAt), timer: timer ? JSON.parse(timer.value) as RunningTimer : null };
+  const legacy = await db.getFirstAsync<{ value: string }>('SELECT value FROM log_meta WHERE account = ? AND key = ?', account, LEGACY_TIMER_KEY);
+  if (legacy) {
+    const timer = JSON.parse(legacy.value) as RunningTimer;
+    await db.withExclusiveTransactionAsync(async (tx) => {
+      await tx.runAsync('INSERT OR IGNORE INTO log_meta(account,key,value) VALUES(?,?,?)', account, timerKey(timer.babyId), legacy.value);
+      await tx.runAsync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, LEGACY_TIMER_KEY);
+    });
+  }
+  const timerRows = await db.getAllAsync<{ value: string }>("SELECT value FROM log_meta WHERE account = ? AND key LIKE 'timer:%'", account);
+  return {
+    events: rows.map((row) => JSON.parse(row.body) as LogEvent).filter((event) => !event.deletedAt),
+    timers: timerRows.map((row) => JSON.parse(row.value) as RunningTimer),
+  };
 }
 
 export async function migrateLegacy(account: string) {
@@ -45,29 +61,31 @@ export async function migrateLegacy(account: string) {
       const mutationId = randomUUID();
       await tx.runAsync('INSERT INTO log_outbox(account,mutation_id,baby_id,event_id,body) VALUES(?,?,?,?,?)', account, mutationId, migrated.babyId, id, JSON.stringify(eventToMutation(migrated, mutationId)));
     }
-    if (legacy.timer) await tx.runAsync('INSERT OR REPLACE INTO log_meta(account,key,value) VALUES(?,?,?)', account, 'timer', JSON.stringify(legacy.timer));
+    if (legacy.timer) await tx.runAsync('INSERT OR REPLACE INTO log_meta(account,key,value) VALUES(?,?,?)', account, timerKey(legacy.timer.babyId), JSON.stringify(legacy.timer));
     await tx.runAsync('INSERT OR IGNORE INTO log_meta(account,key,value) VALUES(?,?,?)', '_global', 'legacy_owner', account);
     await tx.runAsync('INSERT INTO log_meta(account,key,value) VALUES(?,?,?)', account, 'legacy_imported', '1');
   });
 }
 
-export function saveLocalEventSync(account: string, event: LogEvent, clearTimer = false) {
+/** Saves the event and queues it for sync. `clearTimerFor` also ends that baby's running timer, in the same transaction. */
+export function saveLocalEventSync(account: string, event: LogEvent, clearTimerFor?: string) {
   const db = SQLite.openDatabaseSync('nappa-logs.db');
   try {
     const mutationId = randomUUID();
     db.withTransactionSync(() => {
       db.runSync('INSERT OR REPLACE INTO log_events(account,id,baby_id,body,change_number) VALUES(?,?,?,?,?)', account, event.id, event.babyId, JSON.stringify(event), event.changeNumber ?? 0);
       db.runSync('INSERT INTO log_outbox(account,mutation_id,baby_id,event_id,body) VALUES(?,?,?,?,?)', account, mutationId, event.babyId, event.id, JSON.stringify(eventToMutation(event, mutationId)));
-      if (clearTimer) db.runSync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, 'timer');
+      if (clearTimerFor) db.runSync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, timerKey(clearTimerFor));
     });
   } finally { db.closeSync(); }
 }
 
-export function saveLocalTimerSync(account: string, timer: RunningTimer | null) {
+/** Stores this baby's running timer, or clears it with `null`. */
+export function saveLocalTimerSync(account: string, babyId: string, timer: RunningTimer | null) {
   const db = SQLite.openDatabaseSync('nappa-logs.db');
   try {
-    if (timer) db.runSync('INSERT OR REPLACE INTO log_meta(account,key,value) VALUES(?,?,?)', account, 'timer', JSON.stringify(timer));
-    else db.runSync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, 'timer');
+    if (timer) db.runSync('INSERT OR REPLACE INTO log_meta(account,key,value) VALUES(?,?,?)', account, timerKey(babyId), JSON.stringify(timer));
+    else db.runSync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, timerKey(babyId));
   } finally { db.closeSync(); }
 }
 
@@ -136,5 +154,6 @@ export async function forgetBaby(account: string, babyId: string) {
     await tx.runAsync('DELETE FROM log_outbox WHERE account = ? AND baby_id = ?', account, babyId);
     await tx.runAsync('DELETE FROM log_events WHERE account = ? AND baby_id = ?', account, babyId);
     await tx.runAsync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, `cursor:${babyId}`);
+    await tx.runAsync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, timerKey(babyId));
   });
 }

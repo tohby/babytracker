@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { TabScreen } from '@/components/screen';
 import { DaySummary } from '@/components/tracking/day-summary';
-import { NextNapCard } from '@/components/tracking/next-nap-card';
+import { NapSlot } from '@/components/tracking/nap-slot';
 import { SinceLastTile } from '@/components/tracking/since-last-tile';
-import { TimerCard } from '@/components/tracking/timer-card';
+import { TwinsToday } from '@/components/tracking/twins-today';
 import { Banner } from '@/components/ui/banner';
+import { ChildSwitcher } from '@/components/ui/child-switcher';
 import { Header } from '@/components/ui/header';
 import { IconButton } from '@/components/ui/icon-button';
 import { IconTile } from '@/components/ui/icon-tile';
@@ -18,39 +19,48 @@ import { StateView } from '@/components/ui/state-view';
 import { SyncStatus } from '@/components/ui/sync-status';
 import { Text } from '@/components/ui/text';
 import { timerElapsedMs } from '@/data/log-events';
-import { useBabyEvents, useLogStore } from '@/data/log-store';
+import { useBabyEvents, useBabyTimer, useLogStore } from '@/data/log-store';
 import { useCurrentBaby } from '@/hooks/use-current-baby';
 import { useEventText } from '@/hooks/use-event-text';
 import { useFormatPrefs } from '@/hooks/use-format-prefs';
 import { useNow } from '@/hooks/use-now';
 import { useSession } from '@/hooks/use-session';
-import { elapsedMs, formatDate, formatDuration, formatNumber, formatTime, formatTimer } from '@/lib/format';
+import { babyInitial, babyTone } from '@/lib/baby-tone';
+import { elapsedMs, formatDate, formatDuration, formatList, formatNumber, formatTime } from '@/lib/format';
 import { getGreetingPeriod } from '@/lib/greeting';
 import { dayTotals, feedDue, lastOf, sevenDayAverage, startOfDay } from '@/lib/log-summary';
-import { useNapPrediction } from '@/hooks/use-nap-prediction';
 
 /** V2-C01–C05 Today: the daily dashboard (normal, nap running, first day, loading, offline). */
 export default function TodayScreen() {
   const { t } = useTranslation('home');
   const now = useNow(timerTick());
   const { user, offline: sessionOffline } = useSession();
-  const { baby, loading: babiesLoading, failed } = useCurrentBaby();
-  const { ready, lastSyncSucceeded, timer, pauseTimer, resumeTimer, stopTimer } = useLogStore();
+  const { baby, babies, twins, showingBoth, loading: babiesLoading, failed } = useCurrentBaby();
+  const { ready, lastSyncSucceeded } = useLogStore();
+  const { timer } = useBabyTimer(baby?.id);
   const events = useBabyEvents(baby?.id);
   const describe = useEventText(events);
   const { prefs } = useFormatPrefs();
   const name = baby?.name ?? '';
 
-  const prediction = useNapPrediction(events, baby, now);
   const firstDay = ready && events.length === 0;
 
+  const shownTogether = showingBoth ? twins : baby ? [baby] : [];
   const header = (
     <Header
       type="home"
       eyebrow={t(`greeting.${getGreetingPeriod(new Date(now))}`)}
-      title={name ? t('familyName', { name }) : t('familyNameFallback')}
+      title={showingBoth ? t('twins.title', { names: formatList(twins.map((item) => item.name)) }) : name ? t('familyName', { name }) : t('familyNameFallback')}
       avatar={{ initials: (user?.name ?? user?.email ?? '').slice(0, 1).toUpperCase(), photo: user?.avatar_url ? { uri: user.avatar_url } : undefined }}
       action={<IconButton icon="settings" label={t('openSettings')} onPress={() => router.push('/settings')} />}
+    />
+  );
+  // M4-12: with more than one baby, the switcher sits under the header (one baby, or twins together).
+  const switcher = babies.length > 1 && shownTogether.length > 0 && (
+    <ChildSwitcher
+      kids={shownTogether.map((item) => ({ name: item.name, initials: babyInitial(item), tone: babyTone(item, babies) }))}
+      name={showingBoth ? formatList(twins.map((item) => item.name)) : name}
+      onPress={() => router.push('/child-switcher')}
     />
   );
 
@@ -73,6 +83,17 @@ export default function TodayScreen() {
   }
 
   const offline = sessionOffline || failed;
+  if (showingBoth) {
+    return (
+      <TabScreen>
+        {header}
+        {switcher}
+        {offline && <Banner type="offline" message={t('v2.offline', { count: 0 })} action={t('v2.offlineDetails')} onAction={() => router.push('/sync')} />}
+        <TwinsToday twins={twins} now={now} />
+      </TabScreen>
+    );
+  }
+
   const pending = events.filter((e) => e.pendingSync).length;
   const lastFeed = lastOf(events, ['feed', 'nursing', 'solids']);
   const lastSleep = events.find((e) => e.type === 'sleep');
@@ -90,38 +111,6 @@ export default function TodayScreen() {
     return t(diff > 0 ? 'v2.summary.more' : 'v2.summary.less', { value: fmt(Math.abs(diff)) });
   };
 
-  const nextNap = (() => {
-    if (prediction.state === 'too-young') {
-      return <NextNapCard state="too-young" chip={t('v2.nextNap.tooYoungChip')} title={t('v2.nextNap.tooYoungTitle')} body={t('v2.nextNap.tooYoungBody')} accessibilityLabel={t('v2.nextNap.tooYoungTitle')} onPress={() => router.push('/next-nap')} />;
-    }
-    if (prediction.state === 'learning') {
-      const left = prediction.napsNeeded - prediction.napsLogged;
-      return (
-        <NextNapCard
-          state="learning"
-          chip={t('v2.nextNap.learningChip')}
-          title={t('v2.nextNap.learningTitle', { name })}
-          body={t('v2.nextNap.learningBody', { count: left })}
-          progress={prediction.napsLogged / prediction.napsNeeded}
-          progressLabel={t('v2.nextNap.learningProgress', { logged: prediction.napsLogged, needed: prediction.napsNeeded })}
-          accessibilityLabel={t('v2.nextNap.learningTitle', { name })}
-          onPress={() => router.push('/next-nap')}
-        />
-      );
-    }
-    const until = prediction.windowStart - now;
-    const age = prediction.basis === 'age' && !events.some((e) => e.type === 'sleep');
-    return (
-      <NextNapCard
-        state="predicted"
-        countdown={age ? t('v2.nextNap.basedOnAge') : until > 60_000 ? t('v2.nextNap.countdown', { duration: formatDuration(until, 'short') }) : t('v2.nextNap.now')}
-        time={formatTime(prediction.windowStart)}
-        window={age ? t('v2.nextNap.personalise') : t('v2.nextNap.window', { time: formatTime(prediction.windowEnd) })}
-        accessibilityLabel={t('v2.nextNap.a11y', { time: formatTime(prediction.windowStart) })}
-        onPress={() => router.push('/next-nap')}
-      />
-    );
-  })();
 
   const tile = (label: string, value: string, detail: string) => ({ label, value, detail, a11y: t('v2.tiles.a11y', { label, value, detail }) });
   const feedTile = tile(
@@ -145,24 +134,9 @@ export default function TodayScreen() {
   return (
     <TabScreen>
       {header}
+      {switcher}
       {offline && <Banner type="offline" message={t('v2.offline', { count: pending })} action={t('v2.offlineDetails')} onAction={() => router.push('/sync')} />}
-      {sleepingNow && timer ? (
-        <TimerCard
-          kind="sleep"
-          paused={!!timer.pausedAt}
-          title={t('v2.nap.title', { name })}
-          started={t('v2.nap.started', { time: formatTime(timer.startedAt) })}
-          elapsed={formatTimer(timerElapsedMs(timer, now))}
-          elapsedLabel={formatDuration(timerElapsedMs(timer, now), 'long')}
-          onPauseResume={timer.pausedAt ? resumeTimer : pauseTimer}
-          onStop={() => {
-            const saved = stopTimer();
-            if (saved) router.push({ pathname: '/log/saved', params: { id: saved.id } });
-          }}
-        />
-      ) : (
-        nextNap
-      )}
+      <NapSlot baby={baby} events={events} now={now} />
       {due && (
         <ListGroup>
           <ListRow
@@ -186,7 +160,7 @@ export default function TodayScreen() {
       </View>
       <View className="flex-row gap-md">
         <SinceLastTile tone="feed" label={feedTile.label} value={feedTile.value} detail={feedTile.detail} accessibilityLabel={feedTile.a11y} onPress={() => router.push('/log/feed')} />
-        <SinceLastTile tone="sleep" label={sleepTile.label} value={sleepTile.value} detail={sleepTile.detail} accessibilityLabel={sleepTile.a11y} onPress={() => router.push(sleepingNow ? '/log/sleep-timer' : '/log/nap')} />
+        <SinceLastTile tone="sleep" label={sleepTile.label} value={sleepTile.value} detail={sleepTile.detail} accessibilityLabel={sleepTile.a11y} onPress={() => router.push(sleepingNow && baby ? { pathname: '/log/sleep-timer', params: { baby: baby.id } } : '/log/nap')} />
         <SinceLastTile tone="nappy" label={nappyTile.label} value={nappyTile.value} detail={nappyTile.detail} accessibilityLabel={nappyTile.a11y} onPress={() => router.push('/log/nappy')} />
       </View>
       {firstDay ? (

@@ -16,8 +16,9 @@ import { useNapPrediction } from '@/hooks/use-nap-prediction';
 /** V2-D02 Log a nap (`Sheet content/Log a nap`): start a timer now, or add a past nap. */
 export default function LogNapSheet() {
   const { t } = useTranslation('log');
-  const { baby, babyId, name, events, now } = useLogContext();
-  const { startTimer, timer } = useLogStore();
+  const logContext = useLogContext();
+  const { baby, babyId, name, events, now, targetIds, busy } = logContext;
+  const { startTimer } = useLogStore();
   const [mode, setMode] = useState<'now' | 'past'>('now');
   const [start, setStart] = useState<number | null>(null);
   const [end, setEnd] = useState<number | null>(null);
@@ -28,7 +29,8 @@ export default function LogNapSheet() {
   const endBeforeStart = mode === 'past' && end !== null && end <= startAt;
 
   const insight = (() => {
-    if (prediction.state !== 'predicted' || mode === 'past') return null;
+    // Each twin has their own window, so the timing hint only shows when logging for one baby.
+    if (prediction.state !== 'predicted' || mode === 'past' || targetIds.length !== 1 || targetIds[0] !== baby?.id) return null;
     if (startAt < prediction.windowStart) return { title: t('nap.early'), body: t('nap.earlyBody', { name, time: formatTime(prediction.windowStart) }) };
     if (startAt > prediction.windowEnd) return { title: t('nap.late'), body: t('nap.lateBody', { name, time: formatTime(prediction.windowEnd) }) };
     return { title: t('nap.onTime'), body: t('nap.onTimeBody', { name, time: formatTime(prediction.windowStart) }) };
@@ -40,17 +42,21 @@ export default function LogNapSheet() {
     // Starting a timer isn't an entry yet: the LogForm save path is replaced by starting the timer.
     return (
       <LogForm
+      context={logContext}
         title={t('nap.title')}
         subtitle={subtitle}
         saveLabel={t('nap.startTimer')}
-        canSave={!timer && !!babyId}
+        canSave={!busy && !!babyId}
         savedMessage={() => ''}
         buildEvent={() => {
-          startTimer('sleep', babyId, { startedAt: new Date(startAt).toISOString() });
-          router.replace('/log/sleep-timer');
+          // Twins napping together get a timer each, so each can wake on their own.
+          targetIds.forEach((id) => startTimer('sleep', id, { startedAt: new Date(startAt).toISOString() }));
+          if (targetIds.length > 1) router.back();
+          else router.replace({ pathname: '/log/sleep-timer', params: { baby: babyId } });
           return null;
         }}>
         <SegmentedControl label={t('nap.title')} value={mode} onChange={setMode} options={[{ value: 'now', label: t('nap.startNow') }, { value: 'past', label: t('nap.past') }]} />
+        {busy && <Text variant="body-small" tone="secondary">{t('target.timerRunning', { name: busy.name })}</Text>}
         <WhenRow label={t('nap.fellAsleep')} value={start} onChange={setStart} />
         <Field label={t('nap.note')} placeholder={t('nap.notePlaceholder')} value={note} onChangeText={setNote} />
         {insight && <InsightCard tone="sleep" icon="moon" title={insight.title} body={insight.body} />}
@@ -60,6 +66,7 @@ export default function LogNapSheet() {
 
   return (
     <LogForm
+      context={logContext}
       title={t('nap.title')}
       subtitle={subtitle}
       saveLabel={t('nap.save')}

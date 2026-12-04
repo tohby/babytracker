@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $timezone
  * @property string|null $feeding_method
  * @property string|null $usual_wake_time
+ * @property string|null $twin_group
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at

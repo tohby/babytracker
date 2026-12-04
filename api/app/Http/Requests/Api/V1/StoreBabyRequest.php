@@ -32,6 +32,8 @@ class StoreBabyRequest extends FormRequest
             'feeding_method' => ['nullable', 'string', Rule::in(Baby::FEEDING_METHODS)],
             // Local time in the baby's zone, e.g. "06:30".
             'usual_wake_time' => ['nullable', 'date_format:H:i'],
+            // Another baby to link as a twin. Checked in the controller: the user must be able to edit it.
+            'twin_of' => ['nullable', 'string', 'ulid'],
         ];
     }
 }

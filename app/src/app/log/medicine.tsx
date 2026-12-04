@@ -14,7 +14,8 @@ import { formatTime } from '@/lib/format';
  */
 export default function MedicineSheet() {
   const { t } = useTranslation('log');
-  const { babyId, name, events, now } = useLogContext();
+  const logContext = useLogContext({ allowBoth: false });
+  const { babyId, name, events, now } = logContext;
   const last = events.find((e) => e.medicine)?.medicine;
   const [med, setMed] = useState(last?.name ?? '');
   const [dose, setDose] = useState(last?.dose ?? '');
@@ -22,6 +23,7 @@ export default function MedicineSheet() {
   const [remind, setRemind] = useState(false);
   return (
     <LogForm
+      context={logContext}
       title={t('medicineSheet.title')}
       subtitle={t('medicineSheet.subtitle', { name, time: formatTime(now) })}
       saveLabel={t('medicineSheet.save')}

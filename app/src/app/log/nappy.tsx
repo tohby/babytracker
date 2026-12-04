@@ -13,7 +13,8 @@ import { elapsedMs, formatDuration } from '@/lib/format';
 /** V2-D07 Nappy (`Sheet content/Nappy`, compact sheet). "Nappy"/"diaper" follows the wording setting. */
 export default function NappySheet() {
   const { t } = useTranslation('log');
-  const { babyId, name, events, now } = useLogContext();
+  const logContext = useLogContext();
+  const { babyId, name, events, now } = logContext;
   const { prefs } = useFormatPrefs();
   const diaper = prefs.nappyWord === 'diaper';
   const [kind, setKind] = useState<NappyKind | null>(null);
@@ -22,6 +23,7 @@ export default function NappySheet() {
   const last = events.find((e) => e.type === 'nappy');
   return (
     <LogForm
+      context={logContext}
       size="compact"
       title={t(diaper ? 'nappySheet.titleDiaper' : 'nappySheet.title')}
       subtitle={last ? t('nappySheet.subtitle', { name, ago: formatDuration(elapsedMs(last.startAt, now)) }) : t('nappySheet.subtitlePlain', { name })}

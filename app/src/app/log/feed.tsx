@@ -18,7 +18,8 @@ import { recentAmounts } from '@/lib/log-summary';
 /** V2-D05 Feed · bottle (`Sheet content/Feed · Bottle`). Nursing and Solids switch to their own sheets. */
 export default function FeedSheet() {
   const { t } = useTranslation('log');
-  const { babyId, name, events, now } = useLogContext();
+  const logContext = useLogContext();
+  const { babyId, name, events, now } = logContext;
   const { prefs, update } = useFormatPrefs();
   const bottles = events.filter((e) => e.bottle).map((e) => e.bottle!.amountMl);
   const [ml, setMl] = useState(bottles[0] ?? 120);
@@ -33,6 +34,7 @@ export default function FeedSheet() {
 
   return (
     <LogForm
+      context={logContext}
       title={t('feed.title')}
       subtitle={last ? t('feed.subtitle', { name, ago: formatDuration(elapsedMs(last.startAt, now)) }) : t('feed.subtitlePlain', { name })}
       saveLabel={t('feed.save')}

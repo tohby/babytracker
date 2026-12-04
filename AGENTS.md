@@ -48,7 +48,8 @@ beats polish.
   paywall with free trial, daily summary, account deletion.
 
 **Not in the MVP:** Apple Watch, voice logging, AI insights, charts, growth
-tracking, PDF reports, multiple children, guest caregivers, solids, milestones.
+tracking, PDF reports, guest caregivers, solids, milestones. (Multiple children
+and twins were built early, on 2026-12-04, and are free.)
 Do not build these unless asked.
 
 ## Free vs paid
@@ -58,7 +59,8 @@ Do not build these unless asked.
 | All logging, timeline, daily summary | Nap predictor                            |
 | One partner with sync                | Weekly insights (v2)                     |
 | Widgets, night mode                  | Charts, PDF report (v2)                  |
-| Data export (always free)            | Guest caregivers, multiple children (v2) |
+| Data export (always free)            | Guest caregivers (v2)                    |
+| Multiple children and twins          |                                          |
 
 **Pricing (working assumption):** $4.99/month, $39.99/year, 7-day free trial; a
 $49.99 one-time "first-year pass" is under consideration. No third-party ads at

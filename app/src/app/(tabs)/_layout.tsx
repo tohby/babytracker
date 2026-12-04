@@ -52,8 +52,8 @@ function SharedTabs({ glass }: { glass: boolean }) {
               kind={running.timer.kind === 'sleep' ? 'sleep' : 'nursing'}
               label={running.label}
               elapsed={running.elapsed}
-              onOpen={() => router.push(timerRoute(running.timer.kind))}
-              onStop={() => stopTimer()}
+              onOpen={() => router.push(timerRoute(running.timer))}
+              onStop={() => stopTimer(running.timer.babyId)}
             />
           ));
           if (android) {

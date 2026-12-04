@@ -96,7 +96,7 @@ export default function FamilyScreen() {
         <Text variant="heading" accessibilityRole="header">
           {t('babies')}
         </Text>
-        <Pressable accessibilityRole="button" hitSlop={12} onPress={() => router.push('/onboarding')}>
+        <Pressable accessibilityRole="button" hitSlop={12} onPress={() => router.push('/family/add-baby')}>
           <Text variant="button-small" tone="link">
             {t('addBaby')}
           </Text>

@@ -89,3 +89,33 @@ export function recentAmounts(amounts: number[]): number[] {
 export function isoAt(value: number | null): string {
   return new Date(value ?? Date.now()).toISOString();
 }
+
+const FEED_TYPES: LogType[] = ['feed', 'nursing', 'solids'];
+
+/**
+ * "Since last · both" for twins (Figma M4-14). Last feed: per twin, and the headline is the twin fed longest ago
+ * (the one most likely to need the next feed); null for a twin with no feed yet. Naps today: per twin and total.
+ * `eventsByBaby` holds each twin's events, newest first.
+ */
+export function twinsSinceLast(
+  twins: readonly { id: string }[],
+  eventsByBaby: Record<string, LogEvent[]>,
+  now: number,
+): { lastFeedAt: Record<string, number | null>; oldestFeedAt: number | null; naps: Record<string, number>; totalNaps: number } {
+  const today = startOfDay(now);
+  const lastFeedAt: Record<string, number | null> = {};
+  const naps: Record<string, number> = {};
+  for (const twin of twins) {
+    const events = eventsByBaby[twin.id] ?? [];
+    const feed = lastOf(events, FEED_TYPES);
+    lastFeedAt[twin.id] = feed ? Date.parse(feed.startAt) : null;
+    naps[twin.id] = dayTotals(events, today, now).naps;
+  }
+  const fed = Object.values(lastFeedAt).filter((at): at is number => at !== null);
+  return {
+    lastFeedAt,
+    oldestFeedAt: fed.length ? Math.min(...fed) : null,
+    naps,
+    totalNaps: Object.values(naps).reduce((sum, n) => sum + n, 0),
+  };
+}

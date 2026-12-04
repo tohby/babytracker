@@ -46,19 +46,34 @@
     "guardian": "I’m {{name}}’s parent or legal guardian",
     "guardianGeneric": "I’m the parent or legal guardian",
     "twins": "Twins? Add another baby",
-    "twinsUnavailable": "You can set up one baby in this version."
+    "twinsUnavailable": "Set up one baby first. Then add their twin from Family › Add a baby, and link them."
   },
   "feeding": {
     "title": "How is {{name}} fed right now?",
     "subtitle": "Pick the closest. You can change it any time.",
-    "breast_milk": { "title": "Breast milk", "detail": "Nursing or expressed" },
-    "formula": { "title": "Formula", "detail": "Bottle feeds" },
-    "combination": { "title": "A bit of both", "detail": "Combination feeding" },
-    "solids": { "title": "Starting solids", "detail": "Purées or baby-led" },
+    "breast_milk": {
+      "title": "Breast milk",
+      "detail": "Nursing or expressed"
+    },
+    "formula": {
+      "title": "Formula",
+      "detail": "Bottle feeds"
+    },
+    "combination": {
+      "title": "A bit of both",
+      "detail": "Combination feeding"
+    },
+    "solids": {
+      "title": "Starting solids",
+      "detail": "Purées or baby-led"
+    },
     "units": "Units · from your phone ({{region}})",
     "uk": "UK",
     "unitsNoRegion": "Units · from your phone",
-    "ml": "ml", "oz": "oz", "kg": "kg", "lb": "lb"
+    "ml": "ml",
+    "oz": "oz",
+    "kg": "kg",
+    "lb": "lb"
   },
   "wake": {
     "title": "When did {{name}} last wake up?",
@@ -74,17 +89,38 @@
   "carers": {
     "title": "Who else looks after {{name}}?",
     "subtitle": "We’ll set up invites once you’re in. Nothing is sent yet.",
-    "partner": { "title": "Partner", "detail": "Sees and logs everything" },
-    "grandparents": { "title": "Grandparent", "detail": "Great for weekends and sleepovers" },
-    "nanny": { "title": "Nanny or childminder", "detail": "Logs while they’re with {{name}}" },
-    "justMe": { "title": "Just me for now", "detail": "You can invite people later" }
+    "partner": {
+      "title": "Partner",
+      "detail": "Sees and logs everything"
+    },
+    "grandparents": {
+      "title": "Grandparent",
+      "detail": "Great for weekends and sleepovers"
+    },
+    "nanny": {
+      "title": "Nanny or childminder",
+      "detail": "Logs while they’re with {{name}}"
+    },
+    "justMe": {
+      "title": "Just me for now",
+      "detail": "You can invite people later"
+    }
   },
   "reminders": {
     "title": "Want a nudge before naps?",
     "subtitle": "Nothing is on until you choose. We never send marketing.",
-    "nap": { "title": "Nap reminders", "detail": "5 minutes before the nap window opens" },
-    "feed": { "title": "Feed reminders", "detail": "When it’s been a while since a feed" },
-    "sync": { "title": "Sync problems", "detail": "Only if a log can’t be saved" },
+    "nap": {
+      "title": "Nap reminders",
+      "detail": "5 minutes before the nap window opens"
+    },
+    "feed": {
+      "title": "Feed reminders",
+      "detail": "When it’s been a while since a feed"
+    },
+    "sync": {
+      "title": "Sync problems",
+      "detail": "Only if a log can’t be saved"
+    },
     "hint": "Your phone will ask for permission next. You can change this in Settings.",
     "allow": "Allow reminders"
   },

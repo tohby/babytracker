@@ -88,12 +88,6 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     Split from the units card. Not required to close M1.
     ```
 
-### Multiple children and twins, trend comparison
-
-  - tags: [M4, @tobi]
-  - priority: medium
-  - workload: Hard
-
 ### Source and document public wake-window ranges by age
 
   - tags: [M5, @tobi]
@@ -139,7 +133,7 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     - [ ] Dynamic Island compact, expanded and minimal views
     - [ ] Light, dark and long German variants
     ```md
-    Discussed 2026-11-22. Design before building; widgets stay free.
+    Discussed 2026-11-22. Design before building; widgets stay free. Draft designs already exist on the Figma pages "V2 · Home Screen Widgets" (382:3103) and "V2 · Dynamic Island & Live Activities" (393:44); review them against this list.
     ```
 
 ### Home screen and lock screen widgets
@@ -214,6 +208,27 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - workload: Normal
 
 ## In Progress
+
+### Multiple children and twins, trend comparison
+
+  - tags: [M4, @tobi]
+  - priority: medium
+  - workload: Hard
+  - steps:
+    - [x] Add a baby sheet (no longer goes through onboarding, which overwrote the first baby)
+    - [x] Switch babies from Today and the child switcher
+    - [x] Twins: twin_group on babies, link on create (API + tests)
+    - [x] Show both twins together: per-twin nap slots and "Since last · both" tiles
+    - [x] Log one entry for both twins (feed, nappy, solids, activity, nap)
+    - [x] A running timer per baby, timer bar names the baby
+    - [x] Simulator check 2026-12-04 (switcher, Both, nappy for both, two nap timers, add baby)
+    - [ ] Device check
+    - [ ] Unlink twins (no UI or API yet)
+    - [ ] Timeline and Insights in Both mode (they follow the first twin today)
+    - [ ] Trend comparison between twins
+    ```md
+    Built 2026-12-04, not committed or deployed yet. A second baby is free (decided 2026-12-04). Invites are per baby, so a partner needs one invite per twin.
+    ```
 
 ### Native dev build: eas.json, Android package, EAS login
 

@@ -2,7 +2,7 @@
 
 **Goal:** A global baby tracker (naps, feeds, diapers, sleep predictions) that matches Huckleberry's free logging, beats it on trust, reliability and calm design, and gives nap prediction away honestly. Research: [docs/competitor/](docs/competitor/huckleberry.md) ([landscape](docs/competitor/landscape.md)).
 
-**Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; real-time sync next) · M6 small pieces started · M7 (AI) exploring, after launch.
+**Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; multiple children and twins built 2026-12-04; real-time sync next) · M6 small pieces started · M7 (AI) exploring, after launch.
 
 **Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: pricing decision.
 
@@ -53,7 +53,9 @@ Invite and share a baby between caregivers, conflict-safe sync across devices, m
 
 Built (2026-11-29; end-to-end in the simulator 2026-11-30, not yet on a device): owner, caregiver and viewer roles (viewers can't log or edit); invites by email or shared link/code (single use, 7 days) with resend and cancel; `/invite/{code}` web page that opens the app; accept screen (also finishes onboarding for a new partner); Family tab lists members and waiting invites, owner removes people, others leave; sync drops changes the server refuses and forgets babies the account left. Deployed as v0.7.0 (2026-12-01); the production invites table and invite email delivery are not yet checked.
 
-**Next in M4:** partner updates arrive only by 30-second polling while the app is open. Build silent push (Expo push wakes the partner's app to run catch-up sync; chosen over Reverb/WebSockets because of shared hosting), sync running timers so a partner sees them, and conflict and loss-proof tests across two devices. Not built: universal links (needs the Apple Team ID), app store links on the invite page, the free-plan one-partner limit, multiple children and twins, trend comparison.
+**Next in M4:** partner updates arrive only by 30-second polling while the app is open. Build silent push (Expo push wakes the partner's app to run catch-up sync; chosen over Reverb/WebSockets because of shared hosting), sync running timers so a partner sees them, and conflict and loss-proof tests across two devices. Not built: universal links (needs the Apple Team ID), app store links on the invite page, the free-plan one-partner limit, trend comparison.
+
+**Multiple children and twins (built 2026-12-04, simulator-checked, not on a device):** free for everyone. Add a baby from the switcher or Family tab, switch babies on Today, link twins when adding (`twin_group`), a "Both" view with each twin's nap slot and shared "since last" tiles, log one entry for both twins, and a running timer per baby. Open: unlinking twins, Timeline and Insights in Both mode, trend comparison.
 
 ### M5: Nap prediction — `in progress` (first version on the client)
 
@@ -65,7 +67,7 @@ Wake-window engine from public pediatric age ranges, personalised from logs, cus
 
 Pricing model and paywall, opt-in notifications, widgets, data export and account deletion, privacy and children's-data compliance (GDPR and similar), first extra languages (French, German, Spanish, then Chinese Simplified; native review, store listings), crash reporting, store listing. Done = submitted to the App Store and Play Store.
 
-**Fast access: widgets and Dynamic Island.** Free for everyone (Huckleberry charges for widgets). Design first in Figma, then build with `expo-widgets` (SwiftUI, development builds only).
+**Fast access: widgets and Dynamic Island.** Free for everyone (Huckleberry charges for widgets). Draft designs exist in Figma ("V2 · Home Screen Widgets" and "V2 · Dynamic Island & Live Activities"); review them, then build with `expo-widgets` (SwiftUI, development builds only).
 - Home screen widgets (small and medium): time since last feed, sleep and nappy, next nap, quick-log buttons.
 - Lock screen widgets: time since last feed and next nap.
 - Live Activity for a running sleep or nursing timer: lock screen banner plus Dynamic Island compact, expanded and minimal views (iPhone 14 Pro and later), with stop and switch-side actions.

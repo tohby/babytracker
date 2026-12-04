@@ -12,10 +12,10 @@ import { StateView } from '@/components/ui/state-view';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import type { LogType } from '@/constants/log-types';
-import { useBabyEvents, useLogStore } from '@/data/log-store';
+import { useBabyEvents, useBabyTimer, useLogStore } from '@/data/log-store';
 import { useCurrentBaby } from '@/hooks/use-current-baby';
 import { useNow } from '@/hooks/use-now';
-import { elapsedMs, formatDuration, formatTime, formatVolume } from '@/lib/format';
+import { elapsedMs, formatDuration, formatList, formatTime, formatVolume } from '@/lib/format';
 import { useNapPrediction } from '@/hooks/use-nap-prediction';
 
 /** Where each tile goes: its own sheet (Bath opens Activity with Bath picked). */
@@ -41,11 +41,13 @@ export default function QuickLogSheet() {
   const { t } = useTranslation('log');
   const toast = useToast();
   const now = useNow();
-  const { baby } = useCurrentBaby();
+  const { baby, twins, showingBoth } = useCurrentBaby();
   const events = useBabyEvents(baby?.id);
-  const { add, remove, timer, startTimer } = useLogStore();
+  const { add, remove, startTimer } = useLogStore();
+  const { timer } = useBabyTimer(baby?.id);
   const [query, setQuery] = useState('');
-  const name = baby?.name ?? '';
+  // "Both" mode names the twins; each sheet then asks who the entry is for.
+  const name = showingBoth ? formatList(twins.map((item) => item.name)) : baby?.name ?? '';
 
   const match = (type: LogType) => !query.trim() || t(`types.${type}`).toLowerCase().includes(query.trim().toLowerCase());
   const core = CORE.filter(match);
@@ -65,7 +67,7 @@ export default function QuickLogSheet() {
   const startNap = () => {
     if (!baby) return;
     startTimer('sleep', baby.id);
-    router.replace('/log/sleep-timer');
+    router.replace({ pathname: '/log/sleep-timer', params: { baby: baby.id } });
   };
 
   // Viewers see the day but can't log; the API would refuse the entry anyway.
@@ -110,7 +112,8 @@ export default function QuickLogSheet() {
           {t('quick.noMatch', { query })}
         </Text>
       )}
-      {!query && (lastBottle?.bottle || (!timer && lastSleep)) && (
+      {/* One-tap repeats act on one baby, so they are hidden while showing twins together. */}
+      {!query && !showingBoth && (lastBottle?.bottle || (!timer && lastSleep)) && (
         <View className="gap-lg">
           <Text variant="label-large" tone="secondary">
             {t('quick.repeat')}

@@ -18,7 +18,8 @@ const FOODS = ['avocado', 'sweetPotato', 'banana', 'oats', 'egg', 'yoghurt'] as 
 /** V2-D13 Solids (`Sheet content/Solids`). Foods are stored as the words shown (custom foods as typed). */
 export default function SolidsSheet() {
   const { t } = useTranslation('log');
-  const { babyId, name, events, now } = useLogContext();
+  const logContext = useLogContext();
+  const { babyId, name, events, now } = logContext;
   const custom = Array.from(new Set(events.flatMap((e) => e.solids?.foods ?? []))).filter((f) => !FOODS.some((k) => t(`solidsSheet.foods.${k}`) === f));
   const [extra, setExtra] = useState<string[]>(custom.slice(0, 4));
   const [foods, setFoods] = useState<string[]>([]);
@@ -31,6 +32,7 @@ export default function SolidsSheet() {
   const options = [...FOODS.map((k) => t(`solidsSheet.foods.${k}`)), ...extra];
   return (
     <LogForm
+      context={logContext}
       title={t('solidsSheet.title')}
       subtitle={t('solidsSheet.subtitle', { name, time: formatTime(now) })}
       saveLabel={t('solidsSheet.save')}

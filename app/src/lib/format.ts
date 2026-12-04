@@ -240,6 +240,18 @@ export function formatWeight(grams: number, unit: WeightUnit = getFormatPrefs().
   });
 }
 
+/** "Ada and Ben", "Ada, Ben and Cleo", per locale. Falls back to commas where `Intl.ListFormat` is missing. */
+export function formatList(items: readonly string[]): string {
+  if (typeof Intl.ListFormat === 'function') {
+    return new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(items);
+  }
+  // Hermes has no Intl.ListFormat: "Ada and Ben", "Ada, Ben and Cy" from the locale's own words.
+  if (items.length <= 1) return items[0] ?? '';
+  const last = items[items.length - 1];
+  const rest = items.slice(0, -1).join(i18n.t('units.names.separator'));
+  return i18n.t('units.names.and', { rest, last });
+}
+
 /**
  * Dev-only: confirms the Intl APIs we rely on exist in this JS engine (Hermes).
  * Logs once at startup; run on a real iOS and Android device before relying on it.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Api\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreBabyRequest;
 use App\Http\Requests\Api\V1\UpdateBabyRequest;
@@ -13,6 +14,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class BabyController extends Controller
 {
@@ -31,8 +33,24 @@ class BabyController extends Controller
      */
     public function store(StoreBabyRequest $request): JsonResponse
     {
-        $baby = DB::transaction(function () use ($request) {
-            $baby = Baby::create($request->validated());
+        $twin = null;
+        if ($request->filled('twin_of')) {
+            $twin = $request->user()->babies()->whereKey($request->string('twin_of'))->first();
+            if ($twin === null) {
+                throw new ApiException('twin_not_found', Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            Gate::authorize('update', $twin);
+        }
+
+        $baby = DB::transaction(function () use ($request, $twin) {
+            $baby = new Baby($request->safe()->except('twin_of'));
+            if ($twin !== null) {
+                // Join the twin's group, or start one with them.
+                $group = $twin->twin_group ?? (string) Str::ulid();
+                $twin->forceFill(['twin_group' => $group])->save();
+                $baby->twin_group = $group;
+            }
+            $baby->save();
             $baby->users()->attach($request->user(), ['role' => Baby::ROLE_OWNER]);
 
             return $baby;

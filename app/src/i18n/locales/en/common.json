@@ -18,7 +18,8 @@
     "undo": "Undo",
     "change": "Change",
     "decrease": "Decrease {{what}}",
-    "increase": "Increase {{what}}"
+    "increase": "Increase {{what}}",
+    "done": "Done"
   },
   "units": {
     "duration": {
@@ -73,7 +74,11 @@
       "in": "{{value}} in"
     },
     "range": "{{start}} – {{end}}",
-    "list": "{{a}}, {{b}}"
+    "list": "{{a}}, {{b}}",
+    "names": {
+      "separator": ", ",
+      "and": "{{rest}} and {{last}}"
+    }
   },
   "a11y": {
     "stepperValue": "{{what}}: {{amount}} {{unit}}",

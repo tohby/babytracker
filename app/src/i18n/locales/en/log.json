@@ -33,7 +33,12 @@
     "accessorySleep": "{{name}} is napping",
     "accessoryNursingLeft": "Nursing · Left",
     "accessoryNursingRight": "Nursing · Right",
-    "accessoryPumping": "Pumping"
+    "accessoryPumping": "Pumping",
+    "accessoryNursingLeftFor": "{{name}} · Nursing · Left",
+    "accessoryNursingRightFor": "{{name}} · Nursing · Right",
+    "accessoryPumpingFor": "Pumping for {{name}}",
+    "accessoryMore_one": "{{label}} · +{{count}} more timer",
+    "accessoryMore_other": "{{label}} · +{{count}} more timers"
   },
   "types": {
     "feed": "Feed",
@@ -123,7 +128,8 @@
     "addNote": "Add a note",
     "local": "Running on this phone",
     "noTimer": "No nap running",
-    "noTimerBody": "Start one from the Log sheet."
+    "noTimerBody": "Start one from the Log sheet.",
+    "startedFor": "{{name}} · Nap {{n}} · started {{time}}"
   },
   "savedSheet": {
     "title": "Nap saved",
@@ -246,5 +252,10 @@
     "minutes": "min",
     "started": "Started",
     "save": "Save activity"
+  },
+  "target": {
+    "label": "Log for",
+    "savedFor": "Logged for {{names}} · {{time}}",
+    "timerRunning": "{{name}} already has a timer running"
   }
 }

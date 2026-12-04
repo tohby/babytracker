@@ -18,13 +18,15 @@ const KINDS: ActivityKind[] = ['bath', 'tummy', 'play', 'outdoors', 'reading'];
 export default function ActivitySheet() {
   const { t } = useTranslation('log');
   const { kind: initial } = useLocalSearchParams<{ kind?: ActivityKind }>();
-  const { babyId, name, now } = useLogContext();
+  const logContext = useLogContext();
+  const { babyId, name, now } = logContext;
   const [kind, setKind] = useState<ActivityKind>(initial && KINDS.includes(initial) ? initial : 'tummy');
   const [minutes, setMinutes] = useState(15);
   const [at, setAt] = useState<number | null>(null);
   const type = kind === 'bath' ? 'bath' : kind === 'tummy' ? 'tummy' : 'activity';
   return (
     <LogForm
+      context={logContext}
       title={t('activitySheet.title')}
       subtitle={t('activitySheet.subtitle', { name, time: formatTime(now) })}
       saveLabel={t('activitySheet.save')}
