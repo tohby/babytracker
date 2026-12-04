@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\Locales;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -40,7 +42,7 @@ use Laravel\Sanctum\HasApiTokens;
  */
 #[Fillable(['name', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'avatar_path'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -80,6 +82,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      *
      * @return HasMany<Device, $this>
      */
+    /**
+     * The language for mail and push to this user: their device language, matched to one we have
+     * text for. Laravel uses it whenever a notification goes to the user.
+     */
+    public function preferredLocale(): string
+    {
+        return Locales::resolve($this->locale);
+    }
+
     public function devices(): HasMany
     {
         return $this->hasMany(Device::class);

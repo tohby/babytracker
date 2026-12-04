@@ -34,7 +34,7 @@ class AccountPasswordController extends Controller
         $device = $this->requireDevice($request);
         $code = EmailCodes::issue($user->email, EmailAuthCode::CHANGE_PASSWORD, $user->id, $user->locale, scope: $device->id);
 
-        Notification::route('mail', $user->email)->notify((new PasswordChangeCode($code))->locale($user->locale ?? 'en'));
+        Notification::route('mail', $user->email)->notify((new PasswordChangeCode($code))->locale($user->preferredLocale()));
 
         return response()->json(['status' => 'verification_sent'], Response::HTTP_ACCEPTED);
     }

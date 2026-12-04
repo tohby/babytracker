@@ -13,6 +13,7 @@ use App\Models\PendingRegistration;
 use App\Models\User;
 use App\Notifications\AccountAlreadyExists;
 use App\Notifications\RegistrationCode;
+use App\Support\Locales;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,7 @@ class RegistrationController extends Controller
         $locale = $request->input('locale');
 
         if (User::where('email', $email)->exists()) {
-            Notification::route('mail', $email)->notify((new AccountAlreadyExists)->locale($locale ?? 'en'));
+            Notification::route('mail', $email)->notify((new AccountAlreadyExists)->locale(Locales::resolve($locale)));
 
             return $this->codeSent();
         }
@@ -48,7 +49,7 @@ class RegistrationController extends Controller
             'expires_at' => now()->addMinutes(PendingRegistration::CODE_TTL_MINUTES),
         ]);
 
-        Notification::route('mail', $email)->notify((new RegistrationCode($code))->locale($locale ?? 'en'));
+        Notification::route('mail', $email)->notify((new RegistrationCode($code))->locale(Locales::resolve($locale)));
 
         return $this->codeSent();
     }
@@ -65,7 +66,7 @@ class RegistrationController extends Controller
                 'expires_at' => now()->addMinutes(PendingRegistration::CODE_TTL_MINUTES),
             ])->save();
 
-            Notification::route('mail', $pending->email)->notify((new RegistrationCode($code))->locale($pending->locale ?? 'en'));
+            Notification::route('mail', $pending->email)->notify((new RegistrationCode($code))->locale(Locales::resolve($pending->locale)));
         }
 
         return $this->codeSent();

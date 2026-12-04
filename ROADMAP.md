@@ -2,9 +2,9 @@
 
 **Goal:** A global baby tracker (naps, feeds, diapers, sleep predictions) that matches Huckleberry's free logging, beats it on trust, reliability and calm design, and gives nap prediction away honestly. Research: [docs/competitor/](docs/competitor/huckleberry.md) ([landscape](docs/competitor/landscape.md)).
 
-**Status:** M0 done · M1 built, device checks and `Accept-Language` open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; real-time sync next) · M6 small pieces started · M7 (AI) exploring, after launch.
+**Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; real-time sync next) · M6 small pieces started · M7 (AI) exploring, after launch.
 
-**Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: prediction engine tests, `Accept-Language`, pricing decision.
+**Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: prediction engine tests, pricing decision.
 
 **Apple account plan (2026-12-04):** build the Apple-independent work first on the free Apple ID (Personal Team) and Android, then upgrade to the paid Individual membership for iOS push, Sign in with Apple, universal links and TestFlight.
 
@@ -25,11 +25,11 @@ _Last updated: 2026-12-04_
 ### M1: Accounts, baby setup and quick unlock — `in progress`
 
 The [Nov 21 onboarding designs](https://www.figma.com/design/uRRG0z2UlrjjeuCzmTUE4G?node-id=429-2) define the intro, email-code sign-in and account creation, optional device-only quick unlock, and five baby setup steps through the first prediction and Today. Quick unlock includes PIN creation and confirmation, biometric enrolment, the root lock gate, persistent retry pauses and email-code recovery. 
-Device verification covers new and returning accounts, OTP paste and autofill, PIN retry and recovery, and Face ID or fingerprint in native builds. The `Accept-Language` work stays on [the board](TASKS.md).
+Device verification covers new and returning accounts, OTP paste and autofill, PIN retry and recovery, and Face ID or fingerprint in native builds. `Accept-Language` support was built on 2026-12-04.
 
-**Built (v0.5.0):** intro, email-code sign-in and sign-up, five-step baby setup with first prediction, PIN, biometrics, root lock gate with persistent lockout, email-code PIN recovery, babies API, Home header and greeting on real account and baby data, i18n foundation, unit and wording settings (ml/oz, kg/lb, nappy/diaper; 2026-11-19).
+**Built (v0.5.0):** intro, email-code sign-in and sign-up, five-step baby setup with first prediction, PIN, biometrics, root lock gate with persistent lockout, email-code PIN recovery, babies API, Home header and greeting on real account and baby data, i18n foundation, unit and wording settings (ml/oz, kg/lb, nappy/diaper; 2026-11-19), `Accept-Language` and per-recipient email language (2026-12-04).
 
-**Blocking M1 done:** (1) device verification of onboarding and quick unlock on iOS and Android native builds, including physical Face ID or fingerprint and OTP autofill; (2) i18n and Home checks on a real device; (3) `Accept-Language` middleware and localised mail and push, not started. A date format setting is not built and is not required for M1.
+**Blocking M1 done:** (1) device verification of onboarding and quick unlock on iOS and Android native builds, including physical Face ID or fingerprint and OTP autofill; (2) i18n and Home checks on a real device. That is all M1 needs; a date format setting is not built and is not required for M1.
 
 **Moved to M2 (2026-11-21):** Sign in with Apple and Google (blocked on Apple .p8 / Team ID, Google client IDs, an Android package name and `eas.json`) and quick unlock settings (change PIN, biometrics toggle, turn off; needs design).
 

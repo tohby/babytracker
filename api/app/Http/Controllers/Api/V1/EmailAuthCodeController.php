@@ -12,6 +12,7 @@ use App\Http\Resources\Api\V1\UserResource;
 use App\Models\EmailAuthCode;
 use App\Models\User;
 use App\Notifications\RegistrationCode;
+use App\Support\Locales;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -37,14 +38,14 @@ class EmailAuthCodeController extends Controller
                 throw new ApiException('email_in_use', Response::HTTP_CONFLICT);
             }
 
-            $locale = $user->locale ?? $request->input('locale') ?? 'en';
+            $locale = $user->locale ?? $request->input('locale') ?? Locales::preferredTag($request);
 
             return [EmailCodes::issue($email, $intent, $user?->id, $locale, consented: ! $signingIn), $locale];
         }, attempts: 3);
 
         if ($emailCode !== null) {
             [$code, $locale] = $emailCode;
-            Notification::route('mail', $email)->notify((new RegistrationCode($code, $signingIn, EmailAuthCode::CODE_TTL_MINUTES))->locale($locale));
+            Notification::route('mail', $email)->notify((new RegistrationCode($code, $signingIn, EmailAuthCode::CODE_TTL_MINUTES))->locale(Locales::resolve($locale)));
         }
 
         return response()->json(['status' => 'verification_sent'], Response::HTTP_ACCEPTED);

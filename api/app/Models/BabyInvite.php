@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\CaregiverInvite;
+use App\Support\Locales;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -140,7 +141,12 @@ class BabyInvite extends Model
         $this->forceFill(['expires_at' => now()->addDays(self::TTL_DAYS)])->save();
         $this->loadMissing(['baby', 'inviter']);
 
-        Notification::route('mail', $this->email)->notify(new CaregiverInvite($this));
+        // The invitee's language if they already use Nappa; otherwise the inviter's, who likely shares it.
+        $locale = User::query()->where('email', $this->email)->first()?->preferredLocale()
+            ?? $this->inviter?->preferredLocale()
+            ?? Locales::fallback();
+
+        Notification::route('mail', $this->email)->notify((new CaregiverInvite($this))->locale($locale));
     }
 
     /**

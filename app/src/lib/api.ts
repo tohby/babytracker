@@ -1,3 +1,5 @@
+import { deviceAcceptLanguage } from '@/lib/accept-language';
+
 // Base URL of the Laravel API. Override per environment with EXPO_PUBLIC_API_URL
 // (e.g. http://babytracker-api.test for the local Herd site; see .env.example).
 export const API_URL = (
@@ -44,6 +46,8 @@ export async function request<T>(path: string, { method = 'GET', body, token }: 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
+  const acceptLanguage = deviceAcceptLanguage();
+
   let response: Response;
   try {
     response = await fetch(`${API_URL}/api${path}`, {
@@ -51,6 +55,7 @@ export async function request<T>(path: string, { method = 'GET', body, token }: 
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
+        ...(acceptLanguage ? { 'Accept-Language': acceptLanguage } : {}),
         ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },

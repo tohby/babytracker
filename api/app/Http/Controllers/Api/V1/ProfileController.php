@@ -63,7 +63,7 @@ class ProfileController extends Controller
             return EmailCodes::issue($current->email, EmailAuthCode::DELETE_ACCOUNT, $current->id, $current->locale, scope: $device->id);
         }, attempts: 3);
 
-        Notification::route('mail', $user->email)->notify((new AccountDeletionCode($code))->locale($user->locale ?? 'en'));
+        Notification::route('mail', $user->email)->notify((new AccountDeletionCode($code))->locale($user->preferredLocale()));
 
         return response()->json(['status' => 'verification_sent'], Response::HTTP_ACCEPTED);
     }

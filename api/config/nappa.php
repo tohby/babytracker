@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Languages the API has `lang/` folders for. Add 'fr', 'de', 'es', 'zh-Hans' with their folders (M6).
+    // Incoming tags (Accept-Language, users.locale) are matched to these by App\Support\Locales.
+    'locales' => ['en'],
+
     // Bump when the privacy policy changes; stored with each user's health-data consent.
     'privacy_policy_version' => env('NAPPA_PRIVACY_POLICY_VERSION', '2026-11'),
 

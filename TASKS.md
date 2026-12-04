@@ -79,19 +79,6 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     v0.7.0 deployed 2026-12-01; the production table and email delivery are unchecked.
     ```
 
-### API locale support: user.locale, Accept-Language, api/lang, localised push text
-
-  - tags: [M1, @tobi]
-  - priority: medium
-  - workload: Normal
-  - steps:
-    - [x] users.locale column, set on register
-    - [x] API errors return codes, not sentences
-    - [ ] Accept-Language middleware, api/lang, localised mail and push
-    ```md
-    Not started: no Accept-Language middleware yet. Errors return codes, not display sentences. Push text uses the recipient's locale.
-    ```
-
 ### Settings: date format
 
   - tags: [M1, @tobi]
@@ -349,6 +336,20 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     ```
 
 ## Done
+
+### API locale support: Accept-Language, users.locale, localised mail
+
+  - tags: [M1, @tobi]
+  - steps:
+    - [x] users.locale column, set on register
+    - [x] API errors return codes, not sentences
+    - [x] SetLocale middleware (API and web) reads Accept-Language; app sends the device languages on every request
+    - [x] Signed-in API calls keep users.locale in step with the device (browser visits don't)
+    - [x] Locales::resolve matches tags to config('nappa.locales'): en-GB to en, fr-CA to fr, zh-TW to zh-Hant
+    - [x] User implements HasLocalePreference; every email uses the recipient's language; invites use the invitee's, else the inviter's
+    ```md
+    Built 2026-12-04 (LocaleTest, accept-language.test). Push text will follow the recipient automatically once visible pushes exist (User::preferredLocale). Adding a language = a lang/<code> folder plus the code in config/nappa.php locales.
+    ```
 
 ### Caregiver invites by email or link, accept flow and viewer role (v0.7.0)
 
