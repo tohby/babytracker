@@ -167,5 +167,28 @@
     "failed": "Couldn’t add the baby. Check your connection and try again.",
     "twinNotAllowed": "You can only link a twin to a baby you can log for.",
     "added": "{{name}} added"
+  },
+  "twinsRow": {
+    "title": "Twins",
+    "detail": "{{names}} are shown and logged together"
+  },
+  "twinsScreen": {
+    "heading": "Twins",
+    "subtitle": "{{names}} are shown together and can share log entries.",
+    "whoLabel": "Who to unlink",
+    "unlinkPair": "Unlink twins",
+    "unlinkOne": "Unlink {{name}}",
+    "logsTitle": "Logs stay as they are",
+    "logsBody": "Unlinking only stops showing them together. Every feed, nap and nappy already logged stays with each baby.",
+    "viewerNote": "You can view these babies but not change them. Ask the person who added them to unlink.",
+    "confirmPairTitle": "Unlink {{names}}?",
+    "confirmPairBody": "They’ll be shown and logged separately from now on. Their logs stay as they are.",
+    "confirmOneTitle": "Unlink {{name}}?",
+    "confirmOneBody": "{{name}} will be shown and logged separately. The others stay linked, and all logs stay as they are.",
+    "confirm": "Unlink",
+    "keep": "Keep linked",
+    "donePair": "{{names}} are no longer linked",
+    "doneOne": "{{name}} is no longer linked",
+    "failed": "Couldn’t unlink. Check your connection and try again."
   }
 }

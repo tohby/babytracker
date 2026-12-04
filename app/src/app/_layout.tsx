@@ -183,6 +183,7 @@ function ThemedNavigation() {
           <Stack.Screen name="still-learning" options={tallSheetOptions} />
           <Stack.Screen name="family/invite" options={tallSheetOptions} />
           <Stack.Screen name="family/add-baby" options={tallSheetOptions} />
+          <Stack.Screen name="family/twins" options={tallSheetOptions} />
           <Stack.Screen name="child-switcher" options={sheetOptions} />
           <Stack.Screen name="settings/index" />
           <Stack.Screen name="explore" />

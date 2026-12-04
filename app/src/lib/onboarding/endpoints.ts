@@ -32,6 +32,9 @@ export const onboardingApi = {
   updateBaby: (id: string, body: Partial<BabyInput>) =>
     authedRequest<{ data: Baby }>(`/v1/babies/${id}`, { method: 'PATCH', body }),
 
+  /** Take a baby out of its twin group (a pair is cleared on both sides). Logs are kept. */
+  unlinkTwin: (id: string) => authedRequest<{ data: Baby }>(`/v1/babies/${id}/twin`, { method: 'DELETE' }),
+
   saveProgress: (lastStep: string) =>
     authedRequest<{ data: { last_step: string; completed_at: string | null } }>('/v1/onboarding', {
       method: 'PUT',

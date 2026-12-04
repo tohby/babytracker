@@ -16,12 +16,13 @@ import { ListGroup, ListRow } from '@/components/ui/list-row';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { refreshBabies } from '@/hooks/use-babies';
+import { useCurrentBaby } from '@/hooks/use-current-baby';
 import { familyErrorMessage, useFamily } from '@/hooks/use-family';
 import { useFormatPrefs } from '@/hooks/use-format-prefs';
 import { useSession } from '@/hooks/use-session';
 import { ageLabel } from '@/lib/age-label';
 import { familyApi, formatInviteCode, type BabyInvite, type BabyMember } from '@/lib/family';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatList } from '@/lib/format';
 
 type Confirm = { kind: 'cancel'; invite: BabyInvite } | { kind: 'remove'; member: BabyMember } | { kind: 'leave' };
 
@@ -35,6 +36,7 @@ export default function FamilyScreen() {
   const { t } = useTranslation('family');
   const { user } = useSession();
   const { baby, name, events } = useLogContext();
+  const { twins } = useCurrentBaby();
   const { prefs } = useFormatPrefs();
   const toast = useToast();
   const isOwner = (baby?.role ?? 'owner') === 'owner';
@@ -110,6 +112,17 @@ export default function FamilyScreen() {
           units={[t(`units.${prefs.volumeUnit}`), t(`units.${prefs.weightUnit}`), t(prefs.hour12 === false ? 'units.h24' : 'units.h12')]}
           onEdit={() => router.push('/child-switcher')}
         />
+      )}
+      {twins.length > 0 && (
+        <ListGroup>
+          <ListRow
+            leading={<IconTile icon="family" tone="care" />}
+            title={t('twinsRow.title')}
+            subtitle={t('twinsRow.detail', { names: formatList(twins.map((item) => item.name)) })}
+            trailing={{ kind: 'chevron' }}
+            onPress={() => router.push('/family/twins')}
+          />
+        </ListGroup>
       )}
       {baby?.role === 'viewer' && <Banner type="info" message={t('viewerBanner', { name })} />}
       <Text variant="heading" accessibilityRole="header">

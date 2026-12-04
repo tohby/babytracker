@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\BabyController;
 use App\Http\Controllers\Api\V1\BabyEventController;
 use App\Http\Controllers\Api\V1\BabyInviteController;
 use App\Http\Controllers\Api\V1\BabyMemberController;
+use App\Http\Controllers\Api\V1\BabyTwinController;
 use App\Http\Controllers\Api\V1\EmailAuthCodeController;
 use App\Http\Controllers\Api\V1\InviteController;
 use App\Http\Controllers\Api\V1\OnboardingController;
@@ -68,6 +69,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('onboarding/complete', [OnboardingController::class, 'complete'])->name('onboarding.complete');
 
         Route::apiResource('babies', BabyController::class);
+        Route::delete('babies/{baby}/twin', [BabyTwinController::class, 'destroy'])->name('babies.twin.destroy');
         Route::get('babies/{baby}/events', [BabyEventController::class, 'index'])->name('babies.events.index');
         Route::put('babies/{baby}/events/{id}', [BabyEventController::class, 'upsert'])->whereUuid('id')->name('babies.events.upsert');
 

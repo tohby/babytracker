@@ -55,7 +55,7 @@ Built (2026-11-29; end-to-end in the simulator 2026-11-30, not yet on a device):
 
 **Next in M4:** partner updates arrive only by 30-second polling while the app is open. Build silent push (Expo push wakes the partner's app to run catch-up sync; chosen over Reverb/WebSockets because of shared hosting), sync running timers so a partner sees them, and conflict and loss-proof tests across two devices. Not built: universal links (needs the Apple Team ID), app store links on the invite page, the free-plan one-partner limit, trend comparison.
 
-**Multiple children and twins (built 2026-12-04, simulator-checked, not on a device):** free for everyone. Add a baby from the switcher or Family tab, switch babies on Today, link twins when adding (`twin_group`), a "Both" view with each twin's nap slot and shared "since last" tiles, log one entry for both twins, and a running timer per baby. Open: unlinking twins, Timeline and Insights in Both mode, trend comparison.
+**Multiple children and twins (built 2026-12-04, simulator-checked, not on a device):** free for everyone. Add a baby from the switcher or Family tab, switch babies on Today, link twins when adding (`twin_group`), a "Both" view with each twin's nap slot and shared "since last" tiles, log one entry for both twins, and a running timer per baby. Unlinking twins from the Family tab added the same day. Open: linking two existing babies; invites that pick several babies (decided 2026-12-04, next); a merged Timeline in Both mode; a free trend comparison in Insights (Figma M4-16: sleep, naps, feeds and nappies, Day and Week first).
 
 ### M5: Nap prediction — `in progress` (first version on the client)
 

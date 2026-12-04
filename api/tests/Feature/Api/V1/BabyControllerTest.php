@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Baby;
+use App\Models\BabyEvent;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -214,5 +215,70 @@ describe('destroy', function () {
             ->assertExactJson(['code' => 'forbidden']);
 
         $this->assertNotSoftDeleted($baby);
+    });
+});
+
+describe('unlinking twins', function () {
+    $twins = function (User $user, int $count = 2, string $role = Baby::ROLE_OWNER): array {
+        $group = (string) Str::ulid();
+
+        return array_map(fn () => babyFor($user, $role, ['twin_group' => $group]), range(1, $count));
+    };
+
+    test('unlinking one of two twins clears both', function () use ($twins) {
+        $user = User::factory()->create();
+        [$ada, $ben] = $twins($user);
+        Sanctum::actingAs($user);
+
+        $this->deleteJson(route('api.v1.babies.twin.destroy', $ada))->assertOk()->assertJsonPath('data.twin_group', null);
+
+        expect($ada->fresh()->twin_group)->toBeNull()->and($ben->fresh()->twin_group)->toBeNull();
+    });
+
+    test('unlinking one triplet leaves the other two linked', function () use ($twins) {
+        $user = User::factory()->create();
+        [$ada, $ben, $cy] = $twins($user, 3);
+        Sanctum::actingAs($user);
+
+        $this->deleteJson(route('api.v1.babies.twin.destroy', $ada))->assertOk();
+
+        expect($ada->fresh()->twin_group)->toBeNull()
+            ->and($ben->fresh()->twin_group)->not->toBeNull()
+            ->and($ben->fresh()->twin_group)->toBe($cy->fresh()->twin_group);
+    });
+
+    test('keeps the logs', function () use ($twins) {
+        $user = User::factory()->create();
+        [$ada] = $twins($user);
+        BabyEvent::create(['id' => (string) Str::uuid(), 'baby_id' => $ada->id, 'type' => 'nappy', 'occurred_at' => now(), 'payload' => ['kind' => 'wet'], 'change_number' => 1, 'logged_by' => $user->id]);
+        Sanctum::actingAs($user);
+
+        $this->deleteJson(route('api.v1.babies.twin.destroy', $ada))->assertOk();
+
+        expect(BabyEvent::where('baby_id', $ada->id)->count())->toBe(1);
+    });
+
+    test('a baby that is not a twin answers not_a_twin', function () {
+        $user = User::factory()->create();
+        $ada = babyFor($user);
+        Sanctum::actingAs($user);
+
+        $this->deleteJson(route('api.v1.babies.twin.destroy', $ada))->assertUnprocessable()->assertJsonPath('code', 'not_a_twin');
+    });
+
+    test('viewers cannot unlink', function () use ($twins) {
+        $user = User::factory()->create();
+        [$ada] = $twins($user, 2, Baby::ROLE_VIEWER);
+        Sanctum::actingAs($user);
+
+        $this->deleteJson(route('api.v1.babies.twin.destroy', $ada))->assertForbidden();
+        expect($ada->fresh()->twin_group)->not->toBeNull();
+    });
+
+    test('strangers get a 404', function () use ($twins) {
+        [$ada] = $twins(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->deleteJson(route('api.v1.babies.twin.destroy', $ada))->assertNotFound();
     });
 });

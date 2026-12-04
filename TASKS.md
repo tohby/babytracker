@@ -25,6 +25,22 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ## Todo
 
+### Invites for several babies (pick babies on the invite)
+
+  - tags: [M4, @tobi]
+  - priority: high
+  - workload: Hard
+  - steps:
+    - [ ] API: an invite carries a list of babies; accepting joins all of them with the same role
+    - [ ] Invite sheet: checklist of babies, twins ticked together by default
+    - [ ] Add a baby: "Share with the people on {{name}}'s logs" switch, on by default
+    - [ ] Remove someone from the whole family by default; the confirm lists the babies they lose
+    - [ ] Free plan's one-partner limit counts people, not invites per baby
+    - [ ] Family tab: members across the selected babies
+    ```md
+    Decided 2026-12-04: pick babies on the invite (not whole family, not auto-include twin). Today an invite covers one baby, so twins need two invites. Do before the twins Timeline and comparison. The sharing switch, family-wide removal and the limit rule are recommended defaults, not yet confirmed.
+    ```
+
 ### Upgrade to the paid Apple Developer Program (Individual)
 
   - tags: [M2, @tobi]
@@ -223,11 +239,13 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     - [x] A running timer per baby, timer bar names the baby
     - [x] Simulator check 2026-12-04 (switcher, Both, nappy for both, two nap timers, add baby)
     - [ ] Device check
-    - [ ] Unlink twins (no UI or API yet)
-    - [ ] Timeline and Insights in Both mode (they follow the first twin today)
-    - [ ] Trend comparison between twins
+    - [x] Unlink twins: Family tab → Twins sheet, DELETE /v1/babies/{baby}/twin (simulator-checked 2026-12-04)
+    - [ ] Link two existing babies as twins (only possible when adding a baby today)
+    - [ ] Timeline in Both mode: one merged list, coloured initial per row, All / each twin filter chips, an entry logged for both shown once ("Tobi and Kemi")
+    - [ ] Trend comparison (Figma M4-16 `95:5410`): Insights in Both mode, free. Sleep per day, nap length, feeds per day, nappies per day; Day and Week first, Month later
+    - [ ] Comparison wording: mention a difference only after 3+ days of logs for both and a gap of 15+ min or 15%+; neutral words, always "twins often differ, this is normal"
     ```md
-    Built 2026-12-04, not committed or deployed yet. A second baby is free (decided 2026-12-04). Invites are per baby, so a partner needs one invite per twin.
+    Built 2026-12-04 (v0.8.0). A second baby is free (decided 2026-12-04). Decided 2026-12-04: merged Timeline, free comparison with sleep, naps, feeds and nappies. Invites: see the multi-baby invites card.
     ```
 
 ### Native dev build: eas.json, Android package, EAS login

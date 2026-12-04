@@ -49,7 +49,8 @@ beats polish.
 
 **Not in the MVP:** Apple Watch, voice logging, AI insights, charts, growth
 tracking, PDF reports, guest caregivers, solids, milestones. (Multiple children
-and twins were built early, on 2026-12-04, and are free.)
+and twins were built early, on 2026-12-04, and are free, including the twin trend
+comparison in Insights, an exception to charts being Plus.)
 Do not build these unless asked.
 
 ## Free vs paid
