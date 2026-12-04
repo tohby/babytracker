@@ -1,7 +1,8 @@
 {
   "entry": {
     "a11y": "{{time}}, {{title}}. {{detail}} {{value}}",
-    "pendingSync": "Not synced yet. Saved on this phone."
+    "pendingSync": "Not synced yet. Saved on this phone.",
+    "a11yWho": "{{who}}: {{time}}, {{title}}. {{detail}} {{value}}"
   },
   "titles": {
     "nap": "Nap {{n}}",
@@ -109,7 +110,9 @@
     "emptyFilteredAction": "Show everything",
     "errorTitle": "Something went wrong",
     "errorBody": "We couldn’t load the timeline. Your logs are safe.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "allBabies": "All",
+    "dayStripFor": "{{name}}, {{date}}: {{sleep}} asleep, {{feeds}} feeds, {{nappies}} nappies."
   },
   "filter": {
     "title": "Filter timeline",

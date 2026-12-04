@@ -245,7 +245,8 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     - [ ] Device check
     - [x] Unlink twins: Family tab → Twins sheet, DELETE /v1/babies/{baby}/twin (simulator-checked 2026-12-04)
     - [ ] Link two existing babies as twins (only possible when adding a baby today)
-    - [ ] Timeline in Both mode: one merged list, coloured initial per row, All / each twin filter chips, an entry logged for both shown once ("Tobi and Kemi")
+    - [x] Timeline in Both mode: one merged list, coloured initial per row, All / each twin filter chips, an entry logged for both shown once ("Tobi and Kemi"), a day strip per twin (simulator-checked 2026-12-04)
+    - [ ] Tapping a merged Timeline row opens the first twin's copy; editing or deleting there changes only that twin's entry
     - [ ] Trend comparison (Figma M4-16 `95:5410`): Insights in Both mode, free. Sleep per day, nap length, feeds per day, nappies per day; Day and Week first, Month later
     - [ ] Comparison wording: mention a difference only after 3+ days of logs for both and a gap of 15+ min or 15%+; neutral words, always "twins often differ, this is normal"
     ```md
