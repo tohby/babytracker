@@ -40,7 +40,8 @@
     "linkBody": "Anyone with the link can join {{name}}’s logs once. It works for 7 days.",
     "share": "Share invite link",
     "shareMessage": "Join {{name}}’s logs on Nappa: {{url}}\n\nOr open Nappa and enter the code {{code}}.",
-    "ownerOnly": "Only {{name}}’s owner can invite people."
+    "ownerOnly": "Only {{name}}’s owner can invite people.",
+    "babies": "Which babies"
   },
   "syncScreen": {
     "title": "Sync & devices",
@@ -166,7 +167,12 @@
     "addPlain": "Add baby",
     "failed": "Couldn’t add the baby. Check your connection and try again.",
     "twinNotAllowed": "You can only link a twin to a baby you can log for.",
-    "added": "{{name}} added"
+    "added": "{{name}} added",
+    "share": "Share with the people on {{name}}’s logs",
+    "shareDetail_one": "{{people}} gets the same access to {{name}}",
+    "shareDetail_other": "{{people}} get the same access to {{name}}",
+    "shareDetailNoName_one": "{{people}} gets the same access to this baby",
+    "shareDetailNoName_other": "{{people}} get the same access to this baby"
   },
   "twinsRow": {
     "title": "Twins",
@@ -190,5 +196,6 @@
     "donePair": "{{names}} are no longer linked",
     "doneOne": "{{name}} is no longer linked",
     "failed": "Couldn’t unlink. Check your connection and try again."
-  }
+  },
+  "pendingDetailBabies": "{{names}} · {{role}} · expires {{date}}"
 }

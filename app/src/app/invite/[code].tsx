@@ -11,13 +11,17 @@ import { Spinner } from '@/components/ui/spinner';
 import { StateView } from '@/components/ui/state-view';
 import { Text } from '@/components/ui/text';
 import { refreshBabies } from '@/hooks/use-babies';
-import { selectBaby } from '@/hooks/use-current-baby';
+import { selectBaby, selectTwins } from '@/hooks/use-current-baby';
 import { familyErrorMessage } from '@/hooks/use-family';
 import { useSession } from '@/hooks/use-session';
 import { ApiError, NetworkError } from '@/lib/api';
 import { authApi } from '@/lib/auth/endpoints';
 import { familyApi, pendingInvite, type InvitePreview } from '@/lib/family';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatList } from '@/lib/format';
+import type { Baby } from '@/lib/onboarding/endpoints';
+
+/** "Tobi", or "Tobi and Kemi" when the invite shares several babies. */
+const names = (preview: InvitePreview) => formatList((preview.babies?.length ? preview.babies : [preview.baby]).map((item) => item.name));
 
 type Problem = 'notFound' | 'expired' | 'used' | 'offline' | 'tooMany';
 
@@ -33,7 +37,7 @@ function problemFor(error: unknown): Problem {
 
 /**
  * Opened from an invite link (nappa://invite/CODE, via +native-intent) or a typed code: shows who
- * is inviting you to which baby, then joins. Joining finishes onboarding, so a new partner lands on Home.
+ * is inviting you to which babies (one invite can cover twins or siblings), then joins all of them. Joining finishes onboarding, so a new partner lands on Home.
  */
 export default function AcceptInviteScreen() {
   const { t } = useTranslation('family');
@@ -70,23 +74,36 @@ export default function AcceptInviteScreen() {
     router.replace('/');
   };
 
+  /** An invite for twins opens them in "Both" mode (even if you were already on one); otherwise the main baby. */
+  const openJoined = (main: Baby, joined: Baby[]) => {
+    const group = main.twin_group;
+    const shared = Math.max(preview?.babies?.length ?? 1, joined.length);
+    if (group && shared >= 2) {
+      selectTwins(group);
+      refreshBabies();
+      router.replace('/');
+      return;
+    }
+    openBaby(main.id);
+  };
+
   const join = async () => {
     if (!preview || joining) return;
     setJoining(true);
     setError(null);
     try {
-      const { data: baby } = await familyApi.accept(code);
+      const { data: baby, babies: joined = [] } = await familyApi.accept(code);
       // Joining finished onboarding on the server; refresh the user so the app leaves onboarding.
       const me = await authApi.me().catch(() => null);
       if (me) updateUser(me.data);
-      openBaby(baby.id);
+      openJoined(baby, joined);
     } catch (e) {
       if (e instanceof ApiError && e.code === 'already_member') {
         openBaby(preview.baby.id);
         return;
       }
       if (e instanceof ApiError && ['invite_expired', 'invite_used', 'invite_not_found'].includes(e.code)) setProblem(problemFor(e));
-      else setError(familyErrorMessage(t, e, preview.baby.name));
+      else setError(familyErrorMessage(t, e, names(preview)));
     } finally {
       setJoining(false);
     }
@@ -119,7 +136,7 @@ export default function AcceptInviteScreen() {
     );
   }
 
-  const name = preview.baby.name;
+  const name = names(preview);
   const viewer = preview.role === 'viewer';
   return (
     <StackScreen

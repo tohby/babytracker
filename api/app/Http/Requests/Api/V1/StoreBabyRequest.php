@@ -34,6 +34,8 @@ class StoreBabyRequest extends FormRequest
             'usual_wake_time' => ['nullable', 'date_format:H:i'],
             // Another baby to link as a twin. Checked in the controller: the user must be able to edit it.
             'twin_of' => ['nullable', 'string', 'ulid'],
+            // Give everyone on this baby (caregivers and viewers) the same access to the new one.
+            'share_from' => ['nullable', 'string', 'ulid'],
         ];
     }
 }

@@ -7,14 +7,20 @@ import type { Baby } from '@/lib/onboarding/endpoints';
 export type BabyRole = 'owner' | 'caregiver' | 'viewer';
 export type InviteRole = Exclude<BabyRole, 'owner'>;
 
-export type BabyMember = { id: number; name: string; avatar_url: string | null; role: BabyRole; joined_at: string | null };
+/** `baby_ids`: which of the owner's babies (that you can see) this person is on, for removing them from all. */
+export type BabyMember = { id: number; name: string; avatar_url: string | null; role: BabyRole; joined_at: string | null; baby_ids?: string[] };
 
-/** An open invite, as the owner sees it. `email` is null for link-only invites. */
-export type BabyInvite = { id: string; baby_id: string; role: InviteRole; email: string | null; code: string; url: string; expires_at: string; created_at: string };
+/** A baby an invite shares (one invite can cover twins or siblings). */
+export type InviteBaby = { id: string; name: string };
+
+/** An open invite, as the owner sees it. `email` is null for link-only invites. `babies`: every baby it shares, main first. */
+export type BabyInvite = { id: string; baby_id: string; babies?: InviteBaby[]; role: InviteRole; email: string | null; code: string; url: string; expires_at: string; created_at: string };
 
 /** What an invitee sees before joining. */
 export type InvitePreview = {
   baby: { id: string; name: string; birth_date: string };
+  /** Every baby the invite shares, main first (older servers send only `baby`). */
+  babies?: { id: string; name: string; birth_date: string }[];
   invited_by: { name: string } | null;
   role: InviteRole;
   expires_at: string;
@@ -27,17 +33,23 @@ const invite = (code: string) => `/v1/invites/${encodeURIComponent(normalizeInvi
 /** Sharing a baby (api/routes/api.php, M4). */
 export const familyApi = {
   members: (babyId: string) => authedRequest<{ data: BabyMember[] }>(`${baby(babyId)}/members`),
-  removeMember: (babyId: string, userId: number) => authedRequest<void>(`${baby(babyId)}/members/${userId}`, { method: 'DELETE' }),
+  /** `family`: also from every other baby of this baby's owner they're on (twins, siblings). */
+  removeMember: (babyId: string, userId: number, family = false) =>
+    authedRequest<void>(`${baby(babyId)}/members/${userId}${family ? '?family=1' : ''}`, { method: 'DELETE' }),
 
   invites: (babyId: string) => authedRequest<{ data: BabyInvite[] }>(`${baby(babyId)}/invites`),
-  /** With an email the API sends the invite there too; without, it's a link to share. */
-  createInvite: (babyId: string, role: InviteRole, email?: string) =>
-    authedRequest<{ data: BabyInvite }>(`${baby(babyId)}/invites`, { method: 'POST', body: email ? { role, email } : { role } }),
+  /** With an email the API sends the invite there too; without, it's a link to share. `alsoBabyIds` adds twins or siblings. */
+  createInvite: (babyId: string, role: InviteRole, email?: string, alsoBabyIds: string[] = []) =>
+    authedRequest<{ data: BabyInvite }>(`${baby(babyId)}/invites`, {
+      method: 'POST',
+      body: { role, ...(email ? { email } : {}), ...(alsoBabyIds.length ? { baby_ids: alsoBabyIds } : {}) },
+    }),
   resendInvite: (babyId: string, inviteId: string) => authedRequest<{ data: BabyInvite }>(`${baby(babyId)}/invites/${inviteId}/resend`, { method: 'POST' }),
   cancelInvite: (babyId: string, inviteId: string) => authedRequest<void>(`${baby(babyId)}/invites/${inviteId}`, { method: 'DELETE' }),
 
   preview: (code: string) => authedRequest<{ data: InvitePreview }>(invite(code)),
-  accept: (code: string) => authedRequest<{ data: Baby }>(`${invite(code)}/accept`, { method: 'POST' }),
+  /** `data` is the main baby (or the first joined); `babies` every baby joined. */
+  accept: (code: string) => authedRequest<{ data: Baby; babies?: Baby[] }>(`${invite(code)}/accept`, { method: 'POST' }),
 };
 
 export const INVITE_CODE_LENGTH = 10;

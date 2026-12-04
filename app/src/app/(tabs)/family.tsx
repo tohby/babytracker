@@ -36,7 +36,12 @@ export default function FamilyScreen() {
   const { t } = useTranslation('family');
   const { user } = useSession();
   const { baby, name, events } = useLogContext();
-  const { twins } = useCurrentBaby();
+  const { babies, twins } = useCurrentBaby();
+  // Removing or leaving covers every baby of this owner the person is on; dialogs name them all.
+  const namesOf = (ids: readonly string[] | undefined) => {
+    const known = babies.filter((item) => ids?.includes(item.id));
+    return known.length ? formatList(known.map((item) => item.name)) : name;
+  };
   const { prefs } = useFormatPrefs();
   const toast = useToast();
   const isOwner = (baby?.role ?? 'owner') === 'owner';
@@ -71,12 +76,12 @@ export default function FamilyScreen() {
         toast.show({ message: t('cancelInvite.done') });
         family.reload();
       } else if (confirm.kind === 'remove') {
-        await familyApi.removeMember(baby.id, confirm.member.id);
+        await familyApi.removeMember(baby.id, confirm.member.id, true);
         toast.show({ message: t('removeMember.done', { member: confirm.member.name }) });
         family.reload();
       } else {
-        await familyApi.removeMember(baby.id, user.id);
-        toast.show({ message: t('leaveDialog.done', { name }) });
+        await familyApi.removeMember(baby.id, user.id, true);
+        toast.show({ message: t('leaveDialog.done', { name: leaving }) });
         refreshBabies();
       }
       setConfirm(null);
@@ -90,6 +95,7 @@ export default function FamilyScreen() {
 
   // Until the list loads (or offline), show just you, as before family sharing.
   const members = family.members ?? (user ? [{ id: user.id, name: me, avatar_url: user.avatar_url ?? null, role: baby?.role ?? 'owner', joined_at: null } as BabyMember] : []);
+  const leaving = namesOf(members.find((member) => member.id === user?.id)?.baby_ids);
 
   return (
     <TabScreen>
@@ -159,7 +165,11 @@ export default function FamilyScreen() {
                 status="pending"
                 email={invite.email ?? t('pendingLink')}
                 initials={invite.email ? initial(invite.email) : '#'}
-                detail={t('pendingDetail', { role: roleLabel(invite.role), date: shortDate(invite.expires_at) })}
+                detail={
+                  (invite.babies?.length ?? 0) > 1
+                    ? t('pendingDetailBabies', { names: formatList(invite.babies!.map((item) => item.name)), role: roleLabel(invite.role), date: shortDate(invite.expires_at) })
+                    : t('pendingDetail', { role: roleLabel(invite.role), date: shortDate(invite.expires_at) })
+                }
                 resendLabel={invite.email ? t('resend') : t('shareAgain')}
                 onResend={() => (invite.email ? void resend(invite) : shareAgain(invite))}
                 onPress={() => setConfirm({ kind: 'cancel', invite })}
@@ -183,7 +193,7 @@ export default function FamilyScreen() {
         {baby && !isOwner && (
           <Pressable accessibilityRole="button" hitSlop={12} onPress={() => setConfirm({ kind: 'leave' })}>
             <Text variant="button-small" tone="error">
-              {t('leave', { name })}
+              {t('leave', { name: leaving })}
             </Text>
           </Pressable>
         )}
@@ -192,7 +202,7 @@ export default function FamilyScreen() {
         visible={confirm !== null}
         tone="destructive"
         title={
-          confirm?.kind === 'cancel' ? t('cancelInvite.title') : confirm?.kind === 'remove' ? t('removeMember.title', { member: confirm.member.name }) : t('leaveDialog.title', { name })
+          confirm?.kind === 'cancel' ? t('cancelInvite.title') : confirm?.kind === 'remove' ? t('removeMember.title', { member: confirm.member.name }) : t('leaveDialog.title', { name: leaving })
         }
         body={
           confirm?.kind === 'cancel'
@@ -200,8 +210,8 @@ export default function FamilyScreen() {
               ? t('cancelInvite.bodyEmail', { email: confirm.invite.email })
               : t('cancelInvite.bodyLink')
             : confirm?.kind === 'remove'
-              ? t('removeMember.body', { name })
-              : t('leaveDialog.body', { name })
+              ? t('removeMember.body', { name: namesOf(confirm.member.baby_ids) })
+              : t('leaveDialog.body', { name: leaving })
         }
         confirmLabel={confirm?.kind === 'cancel' ? t('cancelInvite.confirm') : confirm?.kind === 'remove' ? t('removeMember.confirm') : t('leaveDialog.confirm')}
         cancelLabel={confirm?.kind === 'cancel' ? t('cancelInvite.keep') : confirm?.kind === 'remove' ? t('removeMember.cancel') : t('leaveDialog.cancel')}

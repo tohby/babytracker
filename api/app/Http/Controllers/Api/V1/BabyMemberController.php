@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -29,11 +30,18 @@ class BabyMemberController extends Controller
             ->orderBy('baby_user.created_at')
             ->get();
 
+        // Which of the family's babies (that the caller can see) each person is on, so removing someone
+        // from the whole family can say which babies they lose.
+        $visible = request()->user()->babies()->whereKey($baby->family()->modelKeys())->pluck('babies.id');
+        $links = DB::table('baby_user')->whereIn('baby_id', $visible)->whereIn('user_id', $members->modelKeys())->get(['baby_id', 'user_id'])->groupBy('user_id');
+        $members->each(fn (User $member) => $member->setAttribute('family_baby_ids', $links->get($member->id)?->pluck('baby_id')->values()->all() ?? [$baby->id]));
+
         return BabyMemberResource::collection($members);
     }
 
     /**
      * Remove someone (owner only), or leave yourself. The owner can't leave; they delete the baby instead.
+     * With `family=1` it covers every baby of this baby's owner that the person is on (twins, siblings).
      */
     public function destroy(Request $request, Baby $baby, User $user): Response
     {
@@ -52,7 +60,10 @@ class BabyMemberController extends Controller
             Gate::authorize('manageMembers', $baby);
         }
 
-        $baby->users()->detach($user);
+        $babies = $request->boolean('family')
+            ? $baby->family()->filter(fn (Baby $item) => in_array($item->users()->whereKey($user->id)->value('baby_user.role'), Baby::INVITABLE_ROLES, true))
+            : collect([$baby]);
+        $babies->each(fn (Baby $item) => $item->users()->detach($user));
 
         return response()->noContent();
     }

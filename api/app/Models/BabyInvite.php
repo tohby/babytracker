@@ -10,11 +10,12 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 /**
- * A single-use invite to join a baby's logs. Shared as a link or typed as a code.
+ * A single-use invite to join one or more babies' logs (twins, siblings). Shared as a link or typed as a code.
  *
  * @property string $id
  * @property string $baby_id
@@ -60,7 +61,10 @@ class BabyInvite extends Model
     /**
      * Make an invite and return it with its plain code set.
      */
-    public static function issue(Baby $baby, User $inviter, string $role, ?string $email = null): self
+    /**
+     * @param  iterable<Baby>  $also  other babies the invite shares besides $baby (twins, siblings)
+     */
+    public static function issue(Baby $baby, User $inviter, string $role, ?string $email = null, iterable $also = []): self
     {
         $code = self::generateCode();
 
@@ -74,6 +78,7 @@ class BabyInvite extends Model
             'code' => $code,
             'expires_at' => now()->addDays(self::TTL_DAYS),
         ])->save();
+        $invite->shareBabies($also);
 
         return $invite;
     }
@@ -139,7 +144,7 @@ class BabyInvite extends Model
         }
 
         $this->forceFill(['expires_at' => now()->addDays(self::TTL_DAYS)])->save();
-        $this->loadMissing(['baby', 'inviter']);
+        $this->loadMissing(['baby', 'babies', 'inviter']);
 
         // The invitee's language if they already use Nappa; otherwise the inviter's, who likely shares it.
         $locale = User::query()->where('email', $this->email)->first()?->preferredLocale()
@@ -155,6 +160,43 @@ class BabyInvite extends Model
     public function url(): string
     {
         return rtrim((string) config('nappa.invites.url'), '/').'/'.$this->code;
+    }
+
+    /**
+     * Set which babies the invite shares: always its main baby, plus $also.
+     *
+     * @param  iterable<Baby>  $also
+     */
+    public function shareBabies(iterable $also = []): void
+    {
+        $ids = collect($also)->map(fn (Baby $baby) => $baby->id)->push($this->baby_id)->unique()->values()->all();
+        $this->babies()->sync($ids);
+    }
+
+    /**
+     * Every baby the invite shares, main baby first.
+     *
+     * @return BelongsToMany<Baby, $this>
+     */
+    public function babies(): BelongsToMany
+    {
+        return $this->belongsToMany(Baby::class, 'baby_invite_baby')
+            ->orderByRaw('case when babies.id = ? then 0 else 1 end', [$this->baby_id])
+            ->orderBy('babies.created_at');
+    }
+
+    /**
+     * Baby names for the email, as one phrase: "Tobi", "Tobi and Kemi", "Tobi, Kemi and Ayo".
+     */
+    public function babyNames(): string
+    {
+        $names = $this->babies->pluck('name')->all() ?: [$this->baby->name];
+        if (count($names) === 1) {
+            return $names[0];
+        }
+        $last = array_pop($names);
+
+        return __('notifications.names_and', ['rest' => implode(__('notifications.names_separator'), $names), 'last' => $last]);
     }
 
     /** @return BelongsTo<Baby, $this> */

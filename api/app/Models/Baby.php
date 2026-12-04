@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\BabyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -70,5 +71,33 @@ class Baby extends Model
     public function invites(): HasMany
     {
         return $this->hasMany(BabyInvite::class);
+    }
+
+    /**
+     * Invites that share this baby, including ones made from a twin or sibling.
+     *
+     * @return BelongsToMany<BabyInvite, $this>
+     */
+    public function sharedInvites(): BelongsToMany
+    {
+        return $this->belongsToMany(BabyInvite::class, 'baby_invite_baby');
+    }
+
+    /**
+     * The owner's babies: the "family" an invite, a removal or leaving can cover.
+     *
+     * @return Collection<int, Baby>
+     */
+    public function family(): Collection
+    {
+        $ownerId = $this->users()->wherePivot('role', self::ROLE_OWNER)->value('users.id');
+        if ($ownerId === null) {
+            return new Collection([$this]);
+        }
+
+        return self::query()
+            ->whereHas('users', fn ($q) => $q->whereKey($ownerId)->where('baby_user.role', self::ROLE_OWNER))
+            ->orderBy('created_at')
+            ->get();
     }
 }

@@ -51,6 +51,10 @@ return [
         'ignore' => 'Didn’t ask to change your password? You can ignore this email. Your password stays the same.',
     ],
 
+    // Joining baby names in a sentence: "Tobi and Kemi", "Tobi, Kemi and Ayo".
+    'names_and' => ':rest and :last',
+    'names_separator' => ', ',
+
     'caregiver_invite' => [
         'subject' => ':inviter invited you to :baby’s logs on Nappa',
         'preview' => 'Join :inviter to see and log :baby’s naps, feeds and nappies.',

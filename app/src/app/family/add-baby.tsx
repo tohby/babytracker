@@ -15,8 +15,10 @@ import { TextField } from '@/components/ui/text-field';
 import { useToast } from '@/components/ui/toast';
 import { refreshBabies } from '@/hooks/use-babies';
 import { selectBaby, selectTwins, useCurrentBaby } from '@/hooks/use-current-baby';
+import { refreshFamily, useFamily } from '@/hooks/use-family';
 import { getDeviceLocale } from '@/i18n';
 import { ApiError } from '@/lib/api';
+import { formatList } from '@/lib/format';
 import { onboardingApi } from '@/lib/onboarding/endpoints';
 
 /**
@@ -34,6 +36,12 @@ export default function AddBabySheet() {
   const [birthDate, setBirthDate] = useState<string | null>(null);
   const [twins, setTwins] = useState(false);
   const [twinId, setTwinId] = useState<string | null>(shown && shown.role !== 'viewer' ? shown.id : linkable[0]?.id ?? null);
+  // Offer to share the new baby with the people already on the one in view (only its owner can).
+  const ownsShown = shown?.role === 'owner';
+  const family = useFamily(ownsShown ? shown?.id : undefined, false);
+  const sharedWith = (family.members ?? []).filter((member) => member.role !== 'owner');
+  const [share, setShare] = useState(true);
+  const willShare = ownsShown && share && sharedWith.length > 0;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const twin = linkable.find((item) => item.id === twinId) ?? null;
@@ -56,8 +64,10 @@ export default function AddBabySheet() {
         timezone: getDeviceLocale().timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
         feeding_method: null,
         ...(twins && twin ? { twin_of: twin.id } : {}),
+        ...(willShare && shown ? { share_from: shown.id } : {}),
       });
       refreshBabies();
+      if (willShare) refreshFamily();
       if (data.twin_group) selectTwins(data.twin_group);
       else selectBaby(data.id);
       router.back();
@@ -108,6 +118,21 @@ export default function AddBabySheet() {
           )}
           {twins && <InsightCard tone="care" icon="info" title={t('addBabyScreen.linkedTitle', { name: trimmed || t('addBabyScreen.namePlaceholder'), twin: twin.name })} body={t('addBabyScreen.linkedBody')} />}
         </View>
+      )}
+      {ownsShown && shown && sharedWith.length > 0 && (
+        <ListGroup>
+          <ListRow
+            leading={<IconTile icon="share" tone="brand" />}
+            title={t('addBabyScreen.share', { name: shown.name })}
+            subtitle={
+              trimmed
+                ? t('addBabyScreen.shareDetail', { count: sharedWith.length, people: formatList(sharedWith.map((member) => member.name)), name: trimmed })
+                : t('addBabyScreen.shareDetailNoName', { count: sharedWith.length, people: formatList(sharedWith.map((member) => member.name)) })
+            }
+            trailing={{ kind: 'toggle', checked: share }}
+            onPress={() => setShare(!share)}
+          />
+        </ListGroup>
       )}
       {error && <Banner type="error" message={error} />}
     </BottomSheet>

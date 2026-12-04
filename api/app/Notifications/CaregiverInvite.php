@@ -24,7 +24,7 @@ class CaregiverInvite extends Notification
     {
         $replace = [
             'inviter' => $this->invite->inviter->name ?? __('notifications.caregiver_invite.someone'),
-            'baby' => $this->invite->baby->name,
+            'baby' => $this->invite->babyNames(),
         ];
 
         return (new MailMessage)

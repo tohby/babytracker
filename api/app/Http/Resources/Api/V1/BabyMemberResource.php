@@ -27,6 +27,7 @@ class BabyMemberResource extends JsonResource
             'avatar_url' => $this->avatarUrl(),
             'role' => $this->pivot->getAttribute('role'),
             'joined_at' => $this->pivot->getAttribute('created_at')?->toIso8601String(),
+            'baby_ids' => $this->getAttribute('family_baby_ids') ?? [],
         ];
     }
 }

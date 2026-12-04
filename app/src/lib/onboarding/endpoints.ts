@@ -21,6 +21,8 @@ type BabyInput = {
   usual_wake_time?: string | null;
   /** Link the new baby as a twin of this one (create only). */
   twin_of?: string;
+  /** Give everyone on this baby (caregivers and viewers) the same access to the new one (create only). */
+  share_from?: string;
 };
 
 /** Profile, baby and onboarding progress (api/routes/api.php). */

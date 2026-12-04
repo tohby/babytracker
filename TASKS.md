@@ -25,22 +25,6 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ## Todo
 
-### Invites for several babies (pick babies on the invite)
-
-  - tags: [M4, @tobi]
-  - priority: high
-  - workload: Hard
-  - steps:
-    - [ ] API: an invite carries a list of babies; accepting joins all of them with the same role
-    - [ ] Invite sheet: checklist of babies, twins ticked together by default
-    - [ ] Add a baby: "Share with the people on {{name}}'s logs" switch, on by default
-    - [ ] Remove someone from the whole family by default; the confirm lists the babies they lose
-    - [ ] Free plan's one-partner limit counts people, not invites per baby
-    - [ ] Family tab: members across the selected babies
-    ```md
-    Decided 2026-12-04: pick babies on the invite (not whole family, not auto-include twin). Today an invite covers one baby, so twins need two invites. Do before the twins Timeline and comparison. The sharing switch, family-wide removal and the limit rule are recommended defaults, not yet confirmed.
-    ```
-
 ### Upgrade to the paid Apple Developer Program (Individual)
 
   - tags: [M2, @tobi]
@@ -224,6 +208,26 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - workload: Normal
 
 ## In Progress
+
+### Invites for several babies (pick babies on the invite)
+
+  - tags: [M4, @tobi]
+  - priority: high
+  - workload: Hard
+  - steps:
+    - [x] API: an invite carries a list of babies (baby_invite_baby); accepting joins all of them with the same role
+    - [x] Accepting lifts viewer to caregiver when the invite gives caregiver, never lowers
+    - [x] Invite sheet: checklist of babies, twins ticked together by default
+    - [x] Accept screen names every baby; twins open in Both mode
+    - [x] Add a baby: "Share with the people on {{name}}'s logs" switch, on by default
+    - [x] Remove someone from the whole family; the confirm lists the babies they lose (leaving works the same)
+    - [x] Invite email names every baby
+    - [x] Simulator check 2026-12-04 (invite twins by email, accept as the partner, remove dialog, share switch)
+    - [ ] Free plan's one-partner limit counts people, not invites per baby (the limit itself isn't built yet)
+    - [ ] Device check
+    ```md
+    Decided 2026-12-04: pick babies on the invite. Older app versions keep working: they send no baby_ids and read `baby`/`data`. 17 API tests in FamilyInviteTest.
+    ```
 
 ### Multiple children and twins, trend comparison
 

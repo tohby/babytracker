@@ -21,6 +21,8 @@ class BabyInviteResource extends JsonResource
         return [
             'id' => $this->id,
             'baby_id' => $this->baby_id,
+            // Every baby the invite shares, main baby first (twins and siblings share one invite).
+            'babies' => $this->whenLoaded('babies', fn () => $this->babies->map(fn ($baby) => ['id' => $baby->id, 'name' => $baby->name])->values()),
             'role' => $this->role,
             'email' => $this->email,
             'code' => $this->code,

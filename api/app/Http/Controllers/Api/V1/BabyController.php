@@ -42,8 +42,17 @@ class BabyController extends Controller
             Gate::authorize('update', $twin);
         }
 
-        $baby = DB::transaction(function () use ($request, $twin) {
-            $baby = new Baby($request->safe()->except('twin_of'));
+        $shareFrom = null;
+        if ($request->filled('share_from')) {
+            $shareFrom = $request->user()->babies()->whereKey($request->string('share_from'))->first();
+            if ($shareFrom === null) {
+                throw new ApiException('baby_not_found', Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            Gate::authorize('manageMembers', $shareFrom);
+        }
+
+        $baby = DB::transaction(function () use ($request, $twin, $shareFrom) {
+            $baby = new Baby($request->safe()->except(['twin_of', 'share_from']));
             if ($twin !== null) {
                 // Join the twin's group, or start one with them.
                 $group = $twin->twin_group ?? (string) Str::ulid();
@@ -52,6 +61,8 @@ class BabyController extends Controller
             }
             $baby->save();
             $baby->users()->attach($request->user(), ['role' => Baby::ROLE_OWNER]);
+            $shareFrom?->users()->wherePivotIn('role', Baby::INVITABLE_ROLES)->get()
+                ->each(fn ($member) => $baby->users()->attach($member, ['role' => $member->pivot->role]));
 
             return $baby;
         });
