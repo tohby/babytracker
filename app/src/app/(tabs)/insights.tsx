@@ -8,6 +8,7 @@ import { WeekChart } from '@/components/charts/week-chart';
 import { useLogContext } from '@/components/log/use-log-context';
 import { TabScreen } from '@/components/screen';
 import { DaySummary } from '@/components/tracking/day-summary';
+import { TwinsInsights } from '@/components/tracking/twins-insights';
 import { Chip } from '@/components/ui/chip';
 import { Header } from '@/components/ui/header';
 import { IconTile } from '@/components/ui/icon-tile';
@@ -17,6 +18,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { StateView } from '@/components/ui/state-view';
 import { Text } from '@/components/ui/text';
 import { durationMs } from '@/data/log-events';
+import { useCurrentBaby } from '@/hooks/use-current-baby';
 import { useFormatPrefs } from '@/hooks/use-format-prefs';
 import { formatDate, formatDuration, formatNumber, formatWeight } from '@/lib/format';
 import { dayTotals, eventsOnDay, startOfDay } from '@/lib/log-summary';
@@ -25,13 +27,17 @@ import { sleepNeed } from '@/lib/onboarding/age';
 const DAY = 86_400_000;
 type Metric = 'sleep' | 'feeds' | 'nappies';
 
-/** V2-F01 Insights · day and F02 Insights · week. Month has no V2 frame; it reuses the week layout per week. */
+/**
+ * V2-F01 Insights · day and F02 Insights · week. Month has no V2 frame; it reuses the week layout per week.
+ * Twins shown together get the comparison instead (M4-16, `TwinsInsights`).
+ */
 export default function InsightsScreen() {
   const { t } = useTranslation('insights');
   const tc = useTranslation('home').t;
   const tu = useTranslation().t;
   const { baby, name, events, now } = useLogContext();
   const { prefs } = useFormatPrefs();
+  const { babies, twins, showingBoth } = useCurrentBaby();
   const [range, setRange] = useState<'day' | 'week' | 'month'>('day');
   const [metric, setMetric] = useState<Metric>('sleep');
   const today = startOfDay(now);
@@ -61,6 +67,15 @@ export default function InsightsScreen() {
   const diff = thisWeek - lastWeek;
   const trend = Math.abs(diff) < 5 * 60_000 ? 'steady' : diff > 0 ? 'longer' : 'shorter';
   const growth = events.find((e) => e.growth?.weightG);
+
+  if (showingBoth) {
+    return (
+      <TabScreen>
+        <Header type="large-title" title={t('title')} eyebrow={t('subtitle', { name })} />
+        <TwinsInsights twins={twins} babies={babies} now={now} />
+      </TabScreen>
+    );
+  }
 
   let body;
   if (!enough) {

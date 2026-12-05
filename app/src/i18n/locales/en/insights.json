@@ -68,5 +68,54 @@
     "retry": "Try again",
     "sinceMore": "+{{value}} since {{date}}",
     "sinceLess": "−{{value}} since {{date}}"
+  },
+  "twins": {
+    "todayTitle": "Today",
+    "todayRow": "{{metric}}: {{values}}",
+    "metric": {
+      "sleep": "Sleep",
+      "naps": "Nap length",
+      "feeds": "Feeds",
+      "nappies": "Nappies",
+      "diapers": "Diapers"
+    },
+    "chart": {
+      "sleep": "Sleep per day",
+      "naps": "Average nap",
+      "feeds": "Feeds per day",
+      "nappies": "Nappies per day",
+      "diapers": "Diapers per day",
+      "range": "{{names}} · this week",
+      "legend": "{{name}} · {{value}}",
+      "babyAverage": "{{name}} {{value}}",
+      "noAverage": "{{name}}: not enough logs",
+      "summary": "{{title}} this week, on average: {{averages}}."
+    },
+    "notEnoughTitle": "Keep logging for both",
+    "notEnoughBody_one": "Nappa compares {{names}} once both have logs on the same {{needed}} days. So far: {{count}} day.",
+    "notEnoughBody_other": "Nappa compares {{names}} once both have logs on the same {{needed}} days. So far: {{count}} days.",
+    "similarTitle": "{{names}} are close",
+    "similar": {
+      "sleep": "Over the last 7 days they slept about the same each day.",
+      "naps": "Over the last 7 days their naps were about the same length.",
+      "feeds": "Over the last 7 days they had about the same number of feeds a day.",
+      "nappies": "Over the last 7 days they had about the same number of nappies a day.",
+      "diapers": "Over the last 7 days they had about the same number of diapers a day."
+    },
+    "more": {
+      "sleepTitle": "{{name}} sleeps {{diff}} more a day",
+      "sleepBody": "Over the last 7 days {{name}} slept {{diff}} more a day than {{other}} on average. Twins often differ — this is normal.",
+      "napsTitle": "{{name}} naps {{diff}} longer on average",
+      "napsBody": "Over the last 7 days {{name}}’s naps ran {{diff}} longer than {{other}}’s. Twins often differ — this is normal.",
+      "feedsTitle": "{{name}} feeds a little more often",
+      "feedsBody_one": "Over the last 7 days {{name}} had about {{diff}} more feed a day than {{other}}. Twins often differ — this is normal.",
+      "feedsBody_other": "Over the last 7 days {{name}} had about {{diff}} more feeds a day than {{other}}. Twins often differ — this is normal.",
+      "nappiesTitle": "{{name}} has a few more nappies",
+      "nappiesBody_one": "Over the last 7 days {{name}} had about {{diff}} more nappy a day than {{other}}. Twins often differ — this is normal.",
+      "nappiesBody_other": "Over the last 7 days {{name}} had about {{diff}} more nappies a day than {{other}}. Twins often differ — this is normal.",
+      "diapersTitle": "{{name}} has a few more diapers",
+      "diapersBody_one": "Over the last 7 days {{name}} had about {{diff}} more diaper a day than {{other}}. Twins often differ — this is normal.",
+      "diapersBody_other": "Over the last 7 days {{name}} had about {{diff}} more diapers a day than {{other}}. Twins often differ — this is normal."
+    }
   }
 }

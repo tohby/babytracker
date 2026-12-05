@@ -247,8 +247,10 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     - [ ] Link two existing babies as twins (only possible when adding a baby today)
     - [x] Timeline in Both mode: one merged list, coloured initial per row, All / each twin filter chips, an entry logged for both shown once ("Tobi and Kemi"), a day strip per twin (simulator-checked 2026-12-04)
     - [ ] Tapping a merged Timeline row opens the first twin's copy; editing or deleting there changes only that twin's entry
-    - [ ] Trend comparison (Figma M4-16 `95:5410`): Insights in Both mode, free. Sleep per day, nap length, feeds per day, nappies per day; Day and Week first, Month later
-    - [ ] Comparison wording: mention a difference only after 3+ days of logs for both and a gap of 15+ min or 15%+; neutral words, always "twins often differ, this is normal"
+    - [x] Trend comparison (Figma M4-16 `95:5410`): Insights in Both mode, free. Day table and Week grouped bars for sleep per day, nap length, feeds per day, nappies per day (lib/twins-compare.ts, 9 tests; simulator-checked 2026-12-04)
+    - [x] Comparison wording: mention a difference only after 3+ days of logs for both and a gap of 15+ min or 15%+; neutral words, always "twins often differ, this is normal"
+    - [ ] Comparison: Month range
+    - [ ] Comparison with real data: check against a week of real twin logs on a device
     ```md
     Built 2026-12-04 (v0.8.0). A second baby is free (decided 2026-12-04). Decided 2026-12-04: merged Timeline, free comparison with sleep, naps, feeds and nappies. Invites: see the multi-baby invites card.
     ```
