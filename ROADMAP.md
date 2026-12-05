@@ -2,20 +2,20 @@
 
 **Goal:** A global baby tracker (naps, feeds, diapers, sleep predictions) that matches Huckleberry's free logging, beats it on trust, reliability and calm design, and gives nap prediction away honestly. Research: [docs/competitor/](docs/competitor/huckleberry.md) ([landscape](docs/competitor/landscape.md)).
 
-**Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; multiple children and twins built 2026-12-04; real-time sync next) · M6 small pieces started · M7 (AI) exploring, after launch.
+**Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; multiple children and twins built 2026-12-04; real-time sync next) · M6 small pieces started · M7 (Family moments) planned, after launch · M8 (AI) exploring, after launch.
 
 **Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: pricing decision.
 
 **Apple account plan (2026-12-04):** build the Apple-independent work first on the free Apple ID (Personal Team) and Android, then upgrade to the paid Individual membership for iOS push, Sign in with Apple, universal links and TestFlight.
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 ---
 
 ## Positioning (drives priorities)
 
 - **Match:** free logging set, live timers, day view, caregiver sync, age-based wake-window prediction, custom wake windows.
-- **Beat:** logged data always free and exportable; free explainable prediction; offline-first, loss-proof sync; no ads or upsell pop-ups; opt-in notifications; multi-child and twins from the start.
+- **Beat:** logged data always free and exportable; free explainable prediction; offline-first, loss-proof sync; no ads or upsell pop-ups; opt-in notifications; multi-child and twins from the start; distant family who take part, not just watch (M7).
 - **Skip for now:** human sleep coaching, AI chat, community, Apple Watch, tube-feeding, daycare workflows.
 
 ---
@@ -76,7 +76,32 @@ Pricing model and paywall, opt-in notifications, widgets, data export and accoun
 
 Started: account deletion (email-code confirmed, API and screen), data export screen (CSV and JSON via the share sheet; PDF not built), Plus screens (UI only, no purchase flow), TestFlight guide in `docs/ios-testing.md`. Not started: pricing decision, paywall purchase, widgets, crash reporting, privacy and GDPR review, extra languages.
 
-### M7: AI assistant — `exploring` (after launch)
+### M7: Family moments — `planned` (after launch)
+
+The edge over competitors (decided 2026-12-05): other trackers sync between caregivers; Nappa also gives family who live far away (a parent who works away or travels, grandparents abroad) their own calm, opt-in experience, and adds small moments of delight. Done = a distant relative can follow a baby, get only the moments they chose, send love back, and the app has opt-in delight sounds.
+
+**1. Small delights.** Haptics and mascot animation first, sound as an opt-in layer.
+- A few moments only: onboarding finished, first log ever, a nap timer stopped, a "first" logged, the weekly recap. Never on routine logs.
+- Sound respects the silent switch, never plays while a sleep timer runs or in a quiet-night window, and is off by default at night; on/off in Settings.
+- Sounds come from the parent's own baby: record a few seconds of a giggle or coo and use it as the celebration sound; stock sounds until they do (decided 2026-12-05). Recordings stay on the device unless shared with family.
+- Widgets and the Dynamic Island cannot play sound (iOS); there the delight is the mascot and a haptic. A Live Activity can only sound through the alert of a push update.
+
+**2. Follow from afar (free).** A follower is someone who can see a baby and chooses which moments to be told about (decided 2026-12-05):
+- Moments: fell asleep and woke up, feeds, a daily recap at a time they pick, firsts and highlights (first solids, growth entries, long naps, weekly milestones). A ping for every nappy is not offered; nappies go in the recap.
+- The owner controls what followers can see (for example sleep and feeds but not medicine or growth).
+- Quiet hours in the follower's own time zone; anything held back goes into the next digest. Rate limits and batching on the server.
+- A follower Live Activity: "Tobi napping · 42m" on their lock screen and Dynamic Island while a nap runs at home (push-driven Live Activity).
+- Notification text in `api/lang/`, sent in the follower's language.
+
+**3. Love notes.** Two-way, so distant family take part:
+- Reactions (a heart, "go Tobi!") shown softly on the parent's Timeline: free.
+- Voice notes and recorded lullabies or "goodnight" messages the parent can play when starting the bedtime timer: Nappa Plus, since recordings cost storage (decided 2026-12-05).
+
+**Depends on:** visible and silent push (M4, M6 "opt-in notifications"), Live Activities (M6), the paid Apple membership for APNs, the privacy and children's-data review (M6) for audio of a child.
+
+**Open:** does a follower count against the free plan's one partner? Recommendation: no, followers can't log, so they are not partners. Name the role in the app (follower, family, fan club).
+
+### M8: AI assistant — `exploring` (after launch)
 
 Optional AI features that use the baby's own logs, probably through the Claude API from Laravel (never from the app directly, so the key stays on the server). Ideas: a weekly plain-language summary of sleep and feeds, and answering questions like "why was today's nap short?" from logged data. Done = one AI feature shipped behind an explicit opt-in.
 
@@ -98,5 +123,6 @@ Before building: (1) privacy and consent: sending baby data to an outside provid
 - **Privacy:** baby data is sensitive. Decide hosting region and retention policy before launch. Current host is Hostinger shared hosting; check it is adequate for a global launch.
 - **Competitor pricing data is unreliable.** Verify in the stores before committing to price points.
 - **Localisation:** every new screen from M1 on must be translatable (no hard-coded text). Outfit has no Chinese glyphs, and a Chinese UI is not the same as launching in mainland China; see risks in [docs/i18n.md](docs/i18n.md).
-- **AI (M7):** baby data leaving our servers for an AI provider is a privacy and trust risk. Opt-in only, no training on user data, and decide before building whether the summary is worth that.
+- **AI (M8):** baby data leaving our servers for an AI provider is a privacy and trust risk. Opt-in only, no training on user data, and decide before building whether the summary is worth that.
+- **Family moments (M7):** notification fatigue would undo the feature; every moment is opt-in per follower, batched and quiet-hours aware. Audio of a child is personal data: keep recordings on the device by default and cover shared ones in the privacy review.
 - **Live Activities:** iOS limits how often they update and ends them after 8 hours (12 on the lock screen), so long night sleep timers need a fallback.

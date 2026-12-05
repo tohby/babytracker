@@ -159,9 +159,72 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     Proposed 2026-11-22. iPhone 14 Pro and later for Dynamic Island; lock screen banner works on all iOS 16.1+ phones. Needs M2 timers verified on a device first.
     ```
 
-### AI: decide whether to add an assistant, and how
+### Family moments: decide the follower role and the free-plan rule
 
   - tags: [M7, @tobi]
+  - priority: medium
+  - workload: Easy
+  - steps:
+    - [ ] Decide whether followers count against the free plan's one partner (recommended: no, they can't log)
+    - [ ] Name the role in the app and in Figma (follower, family, fan club)
+    - [ ] Decide what the owner can hide from followers (per log type)
+    - [ ] Update AGENTS.md free vs paid table
+    ```md
+    Decided 2026-12-05: following is free; voice notes and lullabies are Plus; followers can choose asleep/awake, feeds, a daily recap, and firsts and highlights.
+    ```
+
+### Family moments: small delights (haptics, mascot, opt-in sounds)
+
+  - tags: [M7, @tobi]
+  - priority: low
+  - workload: Normal
+  - steps:
+    - [ ] Figma: the delight moments (onboarding done, first log, nap saved, a first, weekly recap)
+    - [ ] Haptics and mascot animation for each moment
+    - [ ] Sound player that respects the silent switch, never plays during a sleep timer or the quiet-night window
+    - [ ] Settings: sounds on/off and quiet-night window
+    - [ ] Record your own baby's giggle or coo (stored on the device), stock sounds as fallback
+    - [ ] Commission or license a small stock sound set
+    ```md
+    Decided 2026-12-05: own-baby recordings with a stock fallback. Widgets and the Dynamic Island cannot play sound; use the mascot and a haptic there.
+    ```
+
+### Family moments: follow from afar (moments, recap, quiet hours)
+
+  - tags: [M7, @tobi]
+  - priority: medium
+  - workload: Extreme
+  - steps:
+    - [ ] Figma: follower invite, moment preferences, recap notification, owner sharing controls
+    - [ ] API: follower role, per-follower moment preferences, owner's shared log types
+    - [ ] API: on event save, queue notifications by preference, quiet hours (follower's time zone), rate limits
+    - [ ] Daily recap job at the follower's chosen time; held-back moments go into it
+    - [ ] Firsts and highlights detection (first solids, growth entries, long naps, weekly milestones)
+    - [ ] Notification text in api/lang, in the follower's locale
+    - [ ] App: follower view and notification settings
+    - [ ] Follower Live Activity for a running nap (push-driven)
+    - [ ] Tests: preferences, quiet hours across time zones, batching
+    ```md
+    Free. Depends on push (M4/M6) and Live Activities (M6), and the paid Apple membership for APNs.
+    ```
+
+### Family moments: love notes (reactions, voice notes, lullabies)
+
+  - tags: [M7, @tobi]
+  - priority: low
+  - workload: Hard
+  - steps:
+    - [ ] Reactions from followers, shown softly on the parent's Timeline (free)
+    - [ ] Record and send a voice note or lullaby (Plus)
+    - [ ] Play a chosen lullaby when starting the bedtime timer
+    - [ ] Storage, retention and deletion of recordings; cover in the privacy review
+    ```md
+    Decided 2026-12-05: reactions free, recordings Plus.
+    ```
+
+### AI: decide whether to add an assistant, and how
+
+  - tags: [M8, @tobi]
   - priority: low
   - workload: Normal
     ```md
