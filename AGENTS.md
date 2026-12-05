@@ -61,7 +61,12 @@ Do not build these unless asked.
 | One partner with sync                | Weekly insights (v2)                     |
 | Widgets, night mode                  | Charts, PDF report (v2)                  |
 | Data export (always free)            | Guest caregivers (v2)                    |
-| Multiple children and twins          |                                          |
+| Multiple children and twins          | Family voice notes and lullabies (M7)    |
+| Family members and reactions (M7)    |                                          |
+
+Family members (M7) can see a baby and get the moments they choose, but can't
+log, so they don't count against the one partner. Family replaces today's
+read-only viewer role.
 
 **Pricing (working assumption):** $4.99/month, $39.99/year, 7-day free trial; a
 $49.99 one-time "first-year pass" is under consideration. No third-party ads at

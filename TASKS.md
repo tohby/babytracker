@@ -159,18 +159,20 @@ do it by editing the file. Both edit the same file, so they stay in sync.
     Proposed 2026-11-22. iPhone 14 Pro and later for Dynamic Island; lock screen banner works on all iOS 16.1+ phones. Needs M2 timers verified on a device first.
     ```
 
-### Family moments: decide the follower role and the free-plan rule
+### Family moments: the family role and the free-plan rule
 
   - tags: [M7, @tobi]
   - priority: medium
   - workload: Easy
   - steps:
-    - [ ] Decide whether followers count against the free plan's one partner (recommended: no, they can't log)
-    - [ ] Name the role in the app and in Figma (follower, family, fan club)
-    - [ ] Decide what the owner can hide from followers (per log type)
+    - [x] Family members don't count against the free plan's one partner (decided 2026-12-05)
+    - [x] Name the role: "family" in the app and Figma (decided 2026-12-05)
+    - [x] Merge the read-only viewer role into family (decided 2026-12-05)
+    - [ ] Rename viewer to family in the app and invite flow; keep accepting `viewer` from the API, or migrate it, so older app versions keep working
+    - [ ] Decide what the owner can hide from family (per log type)
     - [ ] Update AGENTS.md free vs paid table
     ```md
-    Decided 2026-12-05: following is free; voice notes and lullabies are Plus; followers can choose asleep/awake, feeds, a daily recap, and firsts and highlights.
+    Decided 2026-12-05: following is free; voice notes and lullabies are Plus; family can choose asleep/awake, feeds, a daily recap, and firsts and highlights.
     ```
 
 ### Family moments: small delights (haptics, mascot, opt-in sounds)
@@ -195,14 +197,14 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - priority: medium
   - workload: Extreme
   - steps:
-    - [ ] Figma: follower invite, moment preferences, recap notification, owner sharing controls
-    - [ ] API: follower role, per-follower moment preferences, owner's shared log types
-    - [ ] API: on event save, queue notifications by preference, quiet hours (follower's time zone), rate limits
-    - [ ] Daily recap job at the follower's chosen time; held-back moments go into it
+    - [ ] Figma: family invite, moment preferences, recap notification, owner sharing controls
+    - [ ] API: family role, per-member moment preferences, owner's shared log types
+    - [ ] API: on event save, queue notifications by preference, quiet hours (the family member's time zone), rate limits
+    - [ ] Daily recap job at the family member's chosen time; held-back moments go into it
     - [ ] Firsts and highlights detection (first solids, growth entries, long naps, weekly milestones)
-    - [ ] Notification text in api/lang, in the follower's locale
-    - [ ] App: follower view and notification settings
-    - [ ] Follower Live Activity for a running nap (push-driven)
+    - [ ] Notification text in api/lang, in the family member's locale
+    - [ ] App: family view and notification settings
+    - [ ] Family Live Activity for a running nap (push-driven)
     - [ ] Tests: preferences, quiet hours across time zones, batching
     ```md
     Free. Depends on push (M4/M6) and Live Activities (M6), and the paid Apple membership for APNs.
@@ -214,7 +216,7 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - priority: low
   - workload: Hard
   - steps:
-    - [ ] Reactions from followers, shown softly on the parent's Timeline (free)
+    - [ ] Reactions from family, shown softly on the parent's Timeline (free)
     - [ ] Record and send a voice note or lullaby (Plus)
     - [ ] Play a chosen lullaby when starting the bedtime timer
     - [ ] Storage, retention and deletion of recordings; cover in the privacy review

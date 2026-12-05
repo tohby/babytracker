@@ -86,12 +86,12 @@ The edge over competitors (decided 2026-12-05): other trackers sync between care
 - Sounds come from the parent's own baby: record a few seconds of a giggle or coo and use it as the celebration sound; stock sounds until they do (decided 2026-12-05). Recordings stay on the device unless shared with family.
 - Widgets and the Dynamic Island cannot play sound (iOS); there the delight is the mascot and a haptic. A Live Activity can only sound through the alert of a push update.
 
-**2. Follow from afar (free).** A follower is someone who can see a baby and chooses which moments to be told about (decided 2026-12-05):
+**2. Follow from afar (free).** A family member ("family" in the app) is someone who can see a baby and chooses which moments to be told about (decided 2026-12-05):
 - Moments: fell asleep and woke up, feeds, a daily recap at a time they pick, firsts and highlights (first solids, growth entries, long naps, weekly milestones). A ping for every nappy is not offered; nappies go in the recap.
-- The owner controls what followers can see (for example sleep and feeds but not medicine or growth).
-- Quiet hours in the follower's own time zone; anything held back goes into the next digest. Rate limits and batching on the server.
-- A follower Live Activity: "Tobi napping · 42m" on their lock screen and Dynamic Island while a nap runs at home (push-driven Live Activity).
-- Notification text in `api/lang/`, sent in the follower's language.
+- The owner controls what family members can see (for example sleep and feeds but not medicine or growth).
+- Quiet hours in the family member's own time zone; anything held back goes into the next digest. Rate limits and batching on the server.
+- A family Live Activity: "Tobi napping · 42m" on their lock screen and Dynamic Island while a nap runs at home (push-driven Live Activity).
+- Notification text in `api/lang/`, sent in the family member's language.
 
 **3. Love notes.** Two-way, so distant family take part:
 - Reactions (a heart, "go Tobi!") shown softly on the parent's Timeline: free.
@@ -99,7 +99,7 @@ The edge over competitors (decided 2026-12-05): other trackers sync between care
 
 **Depends on:** visible and silent push (M4, M6 "opt-in notifications"), Live Activities (M6), the paid Apple membership for APNs, the privacy and children's-data review (M6) for audio of a child.
 
-**Open:** does a follower count against the free plan's one partner? Recommendation: no, followers can't log, so they are not partners. Name the role in the app (follower, family, fan club).
+**Decided 2026-12-05:** the role is called **family** in the app. Family members don't count against the free plan's one partner: they can't log, so they aren't partners. The read-only `viewer` role becomes family (decided 2026-12-05): same access plus moment preferences, so the Family tab shows caregivers (who log) and family (who follow).
 
 ### M8: AI assistant — `exploring` (after launch)
 
@@ -124,5 +124,5 @@ Before building: (1) privacy and consent: sending baby data to an outside provid
 - **Competitor pricing data is unreliable.** Verify in the stores before committing to price points.
 - **Localisation:** every new screen from M1 on must be translatable (no hard-coded text). Outfit has no Chinese glyphs, and a Chinese UI is not the same as launching in mainland China; see risks in [docs/i18n.md](docs/i18n.md).
 - **AI (M8):** baby data leaving our servers for an AI provider is a privacy and trust risk. Opt-in only, no training on user data, and decide before building whether the summary is worth that.
-- **Family moments (M7):** notification fatigue would undo the feature; every moment is opt-in per follower, batched and quiet-hours aware. Audio of a child is personal data: keep recordings on the device by default and cover shared ones in the privacy review.
+- **Family moments (M7):** notification fatigue would undo the feature; every moment is opt-in per family member, batched and quiet-hours aware. Audio of a child is personal data: keep recordings on the device by default and cover shared ones in the privacy review.
 - **Live Activities:** iOS limits how often they update and ends them after 8 hours (12 on the lock screen), so long night sleep timers need a fallback.
