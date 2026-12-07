@@ -268,6 +268,11 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - tags: [M6, @tobi]
   - priority: high
   - workload: Normal
+  - steps:
+    - [x] /privacy, /terms and /support pages on the API (lang/en/legal/*.md; emails link to them by default; 2026-12-07)
+    - [ ] Set NAPPA_CONTACT_EMAIL on production (falls back to MAIL_FROM_ADDRESS)
+    - [ ] Legal review of the drafts: governing law, backups, email provider named, hosting region
+    - [x] Link Terms and Privacy from sign-up and Settings › Privacy / About & support in the app (2026-12-07; not simulator-checked)
 
 ### Add first extra languages (fr, de, es, then zh-Hans)
 

@@ -11,8 +11,9 @@ import { ListGroup, ListRow } from '@/components/ui/list-row';
 import { useSession } from '@/hooks/use-session';
 import { useThemeMode } from '@/hooks/use-theme-mode';
 import { ageLabel } from '@/lib/age-label';
+import { openWebPage } from '@/lib/web-pages';
 
-/** V2-H01 Settings. */
+/** V2-H01 Settings (Figma 321:1126). Privacy and About & support open the API's /privacy and /support pages. */
 export default function SettingsScreen() {
   const { t } = useTranslation('settings');
   const tc = useTranslation().t;
@@ -47,7 +48,8 @@ export default function SettingsScreen() {
       <ListGroup>
         <ListRow leading={<IconTile icon="lock" tone="neutral" />} title={t('security.title')} trailing={{ kind: 'chevron' }} onPress={() => router.push('/settings/security')} />
         <ListRow leading={<IconTile icon="download" tone="neutral" />} title={t('v2.export')} subtitle={t('v2.exportDetail')} trailing={{ kind: 'chevron' }} onPress={() => router.push('/settings/export')} />
-        <ListRow leading={<IconTile icon="info" tone="neutral" />} title={t('v2.about')} subtitle={t('v2.version', { version: Constants.expoConfig?.version ?? '' })} trailing={{ kind: 'none' }} />
+        <ListRow leading={<IconTile icon="lock" tone="neutral" />} title={t('v2.privacy')} subtitle={t('v2.privacyDetail')} trailing={{ kind: 'chevron' }} onPress={() => void openWebPage('privacy')} />
+        <ListRow leading={<IconTile icon="info" tone="neutral" />} title={t('v2.about')} subtitle={t('v2.version', { version: Constants.expoConfig?.version ?? '' })} trailing={{ kind: 'chevron' }} onPress={() => void openWebPage('support')} />
       </ListGroup>
       <ListGroup>
         <ListRow leading={<IconTile icon="arrow" tone="neutral" />} title={t('v2.signOut')} trailing={{ kind: 'chevron' }} onPress={confirmSignOut} />

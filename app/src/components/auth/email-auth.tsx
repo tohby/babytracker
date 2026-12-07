@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 
 import { EMAIL_PATTERN, toAuthProblem, type AuthProblem } from '@/components/auth/auth-problem';
@@ -14,6 +14,7 @@ import { useSession } from '@/hooks/use-session';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { authApi, type EmailIntent } from '@/lib/auth/endpoints';
 import { formatCountdown } from '@/lib/format';
+import { openWebPage } from '@/lib/web-pages';
 
 const RESEND_DELAY_MS = 60_000;
 
@@ -279,7 +280,14 @@ export function EmailAuth({ initialIntent, onBack, recovery }: {
         {usingPassword
           ? <Button wrap label={t(recovery ? 'unlock' : 'signIn')} onPress={() => void signInPassword()} disabled={!EMAIL_PATTERN.test(cleanEmail) || !password} loading={busy} />
           : <Button wrap label={t(creating ? 'continue' : 'send')} onPress={() => void send()} disabled={emailInUse || !EMAIL_PATTERN.test(cleanEmail)} loading={busy} />}
-        {creating && <Text variant="caption" tone="secondary" className="text-center">{t('terms')}</Text>}
+        {creating && (
+          <Text variant="caption" tone="secondary" className="text-center">
+            <Trans t={t} i18nKey="terms" components={{
+              terms: <Text variant="caption" tone="link" accessibilityRole="link" onPress={() => void openWebPage('terms')} />,
+              privacy: <Text variant="caption" tone="link" accessibilityRole="link" onPress={() => void openWebPage('privacy')} />,
+            }} />
+          </Text>
+        )}
         {remembered && <PromptLink prompt={t('notYou')} label={t('switchAccount')} onPress={switchAccount} />}
         {!recovery && <PromptLink prompt={t(creating ? 'returningPrompt' : 'newPrompt')} label={t(creating ? 'loginLink' : 'createLink')} onPress={switchIntent} />}
       </>
