@@ -45,3 +45,16 @@ Hierarchical spacing (proximity principle, ~1.4× per nesting level, snapped to 
 - In code, use the Uniwind classes (`p-lg`, `gap-md`, `px-page`) from `app/src/global.css`; `Spacing` in `app/src/constants/theme.ts` has the same names for StyleSheet code.
 
 Workflow: call `create_session` with the file key first, then `get_design_context` on a screen's node id and adapt the output to Expo components and the tokens in `app/src/constants/theme.ts`. The Figma account (Tobi) has Full seats on "Tobi's Team" and "web dev".
+
+### Design-first rule (every new or changed screen)
+
+Figma is the source of truth: screens are built from a frame, never invented in code.
+
+1. **Find the frame** on the Screens page (`1:3`), or the page that owns the flow (Sign in `241:2`, Onboarding `219:6117`), before writing UI code.
+2. **Read it properly:** load the `figma-design-to-code` skill, then `get_design_context` on the frame. A screenshot alone is not enough.
+3. **No frame? Stop.** Design it in Figma first (`figma-generate-design`, Components page parts and Spacing variables), or ask Tobi. Don't build the screen in code and "design it later". If Figma is not reachable, say so and wait; don't fall back to code.
+4. **Link it:** the screen file's doc comment names the frame, e.g. `/** V2-G01 Family (Figma 120:345). */` or `Figma: Sign in · A01 (241:10)`. A frame code (`V2-G01`), `Sheet content/…` name or node id all count. `app/src/lib/__tests__/screens-figma.test.ts` fails when a screen in `app/src/app` has no reference.
+5. **Compare** a simulator screenshot with `get_screenshot` of the frame before calling the screen done; note any intended differences in the doc comment.
+6. **Changing a screen's layout?** Update the Figma frame in the same piece of work, so design and code don't drift.
+
+Screens still waiting for a design are listed in `AWAITING_DESIGN` in that test; remove a screen from the list when its frame exists and the file links it.

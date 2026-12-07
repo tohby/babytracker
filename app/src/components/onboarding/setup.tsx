@@ -93,6 +93,7 @@ function Segmented<T extends string>({ entries, selection, label, onChange }: {
   );
 }
 
+/** Onboarding steps (Figma page Onboarding screen `219:6117`). */
 export function Setup({ step }: { step: StepId }) {
   const { t } = useTranslation('onboarding');
   const { answers, next, update, preview } = useOnboarding();

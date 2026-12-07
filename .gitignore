@@ -1,4 +1,7 @@
 .DS_Store
 .remember/
-.claude/
+# Claude Code: personal files stay local; the shared project hook and settings are committed.
+**/.claude/*
+!/.claude/settings.json
+!/.claude/hooks/
 nappa_panda_batch_1.zip

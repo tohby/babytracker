@@ -25,6 +25,24 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ## Todo
 
+### Figma: design the six screens built without a frame
+
+  - tags: [M4, @tobi]
+  - priority: medium
+  - workload: Normal
+  - steps:
+    - [ ] Reconnect Figma in Claude Code (claude.ai Figma connector or the Figma plugin sign-in)
+    - [ ] Join with code sheet (family/join.tsx)
+    - [ ] Twins sheet: unlink twins (family/twins.tsx)
+    - [ ] Invite accept screen, one or several babies (invite/[code].tsx)
+    - [ ] Pumping timer (log/pumping-timer.tsx)
+    - [ ] Password: set, change, email-code step (settings/password.tsx)
+    - [ ] Security & sign-in settings (settings/security.tsx)
+    - [ ] For each: link the frame in the file and remove it from AWAITING_DESIGN in screens-figma.test.ts; compare with the simulator
+    ```md
+    Added 2026-12-05 with the design-first rule (CLAUDE.md). Design from the current code (use the live screens as the brief), with Components page parts and Spacing variables, Light and Dark A. The test keeps these six on a list so new screens can't skip Figma.
+    ```
+
 ### Upgrade to the paid Apple Developer Program (Individual)
 
   - tags: [M2, @tobi]

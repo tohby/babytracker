@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/figma-design-first.sh",
+            "timeout": 10,
+            "statusMessage": "Design-first check"
+          }
+        ]
+      }
+    ]
+  }
+}

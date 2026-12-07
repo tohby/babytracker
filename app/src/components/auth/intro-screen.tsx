@@ -13,6 +13,7 @@ import { formatVolume } from '@/lib/format';
 const slides = ['nap', 'feed', 'family'] as const;
 const poses = ['sleeping', 'feeding', 'happy'] as const;
 
+/** Intro screens (Figma page Onboarding screen `219:6117`). */
 export function IntroScreen({ onCreate, onLogin }: { onCreate: () => void; onLogin: () => void }) {
   const { t } = useTranslation('onboarding');
   const [index, setIndex] = useState(0);

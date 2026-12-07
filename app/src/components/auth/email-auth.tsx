@@ -30,6 +30,7 @@ export function PromptLink({ prompt, label, onPress }: { prompt: string; label: 
   );
 }
 
+/** Email sign-in and create account (Figma page Sign in `241:2`, kit in `227:1029`). */
 export function EmailAuth({ initialIntent, onBack, recovery }: {
   initialIntent: EmailIntent;
   onBack: () => void;
