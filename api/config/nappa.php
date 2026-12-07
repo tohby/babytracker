@@ -38,12 +38,23 @@ return [
         'url' => env('NAPPA_INVITE_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/invite',
     ],
 
+    // Public pages (/privacy, /terms, /support). The App Store and Play Store need a privacy and a support URL.
+    'legal' => [
+        // Who runs Nappa, as named in the privacy policy and terms.
+        'company' => env('NAPPA_COMPANY_NAME', 'madebyidia'),
+        // Where people write for support and privacy requests; falls back to the address emails come from.
+        'contact_email' => env('NAPPA_CONTACT_EMAIL') ?: env('MAIL_FROM_ADDRESS'),
+        // Shown on the terms; bump when the terms change.
+        'terms_version' => env('NAPPA_TERMS_VERSION', '2026-12'),
+    ],
+
     // Links and details in emails. Footer links and the address are left out until set.
     'emails' => [
         // Where "Sign in to Nappa" buttons go. Swap for a universal link / store page once the app ships.
         'sign_in_url' => env('NAPPA_SIGN_IN_URL'),
-        'privacy_url' => env('NAPPA_PRIVACY_URL'),
-        'help_url' => env('NAPPA_HELP_URL'),
+        // Default to our own /privacy and /support pages.
+        'privacy_url' => env('NAPPA_PRIVACY_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/privacy',
+        'help_url' => env('NAPPA_HELP_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/support',
         'contact_email' => env('NAPPA_CONTACT_EMAIL'),
         'company_address' => env('NAPPA_COMPANY_ADDRESS'),
     ],

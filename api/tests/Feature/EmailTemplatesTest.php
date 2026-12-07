@@ -81,6 +81,8 @@ test('the verify email keeps the signed link intact in the text version', functi
 
 test('footer links and address appear only when configured', function () {
     $to = (new AnonymousNotifiable)->route('mail', 'kemi@example.com');
+    // Privacy and help default to our own /privacy and /support pages; blank them to check they can be left out.
+    config(['nappa.emails.privacy_url' => null, 'nappa.emails.help_url' => null]);
 
     expect(renderMail((new AccountAlreadyExists)->toMail($to))['html'])->not->toContain('Privacy');
 

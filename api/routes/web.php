@@ -1,9 +1,15 @@
 <?php
 
+use App\Http\Controllers\PublicPageController;
 use App\Models\BabyInvite;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+// Privacy policy, terms and support: linked from the app, emails and the store listings.
+foreach (PublicPageController::PAGES as $page) {
+    Route::get($page, [PublicPageController::class, 'show'])->defaults('page', $page)->name($page);
+}
 
 // Where shared invite links land: opens the app with the code. Doesn't check the code (no oracle for guessing).
 Route::get('invite/{code}', function (string $code) {
