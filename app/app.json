@@ -11,6 +11,7 @@
       "bundleIdentifier": "com.madebyidia.nappa"
     },
     "android": {
+      "package": "com.madebyidia.nappa",
       "adaptiveIcon": {
         "backgroundColor": "#FDCDC0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -51,6 +52,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c10a4968-68a6-46bf-9901-0adf759f168a"
+      }
+    },
+    "owner": "tadeyinka"
   }
 }

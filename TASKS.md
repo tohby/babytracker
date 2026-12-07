@@ -347,9 +347,10 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - priority: high
   - workload: Normal
   - steps:
-    - [ ] Pick the Android package name and set it in app.json
-    - [ ] Add eas.json (development, preview, production profiles)
-    - [ ] Renew the expired EAS login (also blocks OTA updates)
+    - [x] Pick the Android package name and set it in app.json (com.madebyidia.nappa, 2026-12-07)
+    - [x] Add eas.json (development, development-simulator, preview APK, production; remote versions; expo-dev-client installed)
+    - [x] Renew the expired EAS login (logged in as tadeyinka, checked 2026-12-07)
+    - [x] Link the EAS project (projectId c10a4968, 2026-12-07)
     - [ ] Build and install a development build on an iPhone (free Personal Team, re-install every 7 days) and an Android phone
     ```md
     Unblocks device checks for M1, M2 and M3, real Face ID and fingerprint, widgets and Live Activities, and half of Apple/Google sign-in. Do first.
@@ -453,7 +454,7 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - workload: Hard
   - steps:
     - [x] iOS bundle ID com.madebyidia.nappa set
-    - [ ] Pick Android package; set in app.json; add eas.json
+    - [x] Pick Android package; set in app.json; add eas.json
     - [ ] Apple: confirm Developer Program, enable Sign in with Apple, create .p8 key (Team ID, Key ID)
     - [ ] Google Cloud: consent screen + iOS, Android (SHA-1), Web client IDs
     - [ ] API: POST /api/v1/auth/{apple|google}, verify ID token, social_accounts table, link by verified email only
