@@ -20,6 +20,10 @@ type Flow =
   | { step: 'verify'; change: Change; preferences?: LockPreferences }
   | { step: 'create' | 'confirm'; intent: 'enablePin' | 'enableBiometrics' | 'changePin' };
 
+/**
+ * V2-H02 Security & Sign-In (Figma 526:9159): app lock (PIN, biometrics, auto-lock) and account sign-in.
+ * The PIN steps reuse `PinScreen` from the unlock flow.
+ */
 export default function SecurityScreen() {
   const { t } = useTranslation('settings');
   const { t: tu } = useTranslation('unlock');

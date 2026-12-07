@@ -2,13 +2,15 @@
 
 **Goal:** A global baby tracker (naps, feeds, diapers, sleep predictions) that matches Huckleberry's free logging, beats it on trust, reliability and calm design, and gives nap prediction away honestly. Research: [docs/competitor/](docs/competitor/huckleberry.md) ([landscape](docs/competitor/landscape.md)).
 
-**Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; multiple children and twins built 2026-12-04; real-time sync next) · M6 small pieces started · M7 (Family moments) planned, after launch · M8 (AI) exploring, after launch.
+**Status:** M0 done · M1 built, device checks open · M2 code complete, device acceptance open · M3 and M5 partly built ahead of schedule · M4 in progress (invites live in v0.7.0; multiple children and twins built 2026-12-04; real-time sync next) · M6 small pieces started (slimmed 2026-12-07) · v1.1 (widgets, Live Activities, languages) planned, after launch · M7 (Family moments) planned, after launch · M8 (AI) exploring, after launch.
 
-**Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3, widgets and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: pricing decision.
+**Next:** (1) one native dev build (`eas.json`, Android package, renew the EAS login), which unblocks device checks for M1–M3 and half of social sign-in; (2) finish M4 with silent push sync; (3) quick wins: pricing decision.
 
 **Apple account plan (2026-12-04):** build the Apple-independent work first on the free Apple ID (Personal Team) and Android, then upgrade to the paid Individual membership for iOS push, Sign in with Apple, universal links and TestFlight.
 
-_Last updated: 2026-12-05_
+**Launch scope (decided 2026-12-07):** v1 ships in English only, without widgets or Live Activities. The four extra languages, widgets and the Live Activity / Dynamic Island move to v1.1, the first update after launch.
+
+_Last updated: 2026-12-07_
 
 ---
 
@@ -65,7 +67,17 @@ Wake-window engine from public pediatric age ranges, personalised from logs, cus
 
 ### M6: Launch readiness — `todo` (small pieces started)
 
-Pricing model and paywall, opt-in notifications, widgets, data export and account deletion, privacy and children's-data compliance (GDPR and similar), first extra languages (French, German, Spanish, then Chinese Simplified; native review, store listings), crash reporting, store listing. Done = submitted to the App Store and Play Store.
+Pricing model and paywall, opt-in notifications, data export and account deletion, privacy and children's-data compliance (GDPR and similar), crash reporting, store listing (English). Done = submitted to the App Store and Play Store.
+
+**Moved to v1.1 (2026-12-07):** extra languages, home and lock screen widgets, Live Activity and Dynamic Island. v1 launches in English only.
+
+Started: account deletion (email-code confirmed, API and screen), data export screen (CSV and JSON via the share sheet; PDF not built), Plus screens (UI only, no purchase flow), TestFlight guide in `docs/ios-testing.md`. Not started: pricing decision, paywall purchase, crash reporting, privacy and GDPR review.
+
+### v1.1: Fast access and languages — `planned` (first update after launch)
+
+Moved out of M6 on 2026-12-07 so launch is not held up. Done = widgets, the timer Live Activity and the first extra languages shipped in an App Store and Play Store update.
+
+**First extra languages:** French, German, Spanish, then Chinese (Simplified); native-speaker review, localised store listings and privacy policy (`docs/i18n.md` Phase 3). Screens keep being built translatable in the meantime.
 
 **Fast access: widgets and Dynamic Island.** Free for everyone (Huckleberry charges for widgets). Draft designs exist in Figma ("V2 · Home Screen Widgets" and "V2 · Dynamic Island & Live Activities"); review them, then build with `expo-widgets` (SwiftUI, development builds only).
 - Home screen widgets (small and medium): time since last feed, sleep and nappy, next nap, quick-log buttons.
@@ -73,8 +85,6 @@ Pricing model and paywall, opt-in notifications, widgets, data export and accoun
 - Live Activity for a running sleep or nursing timer: lock screen banner plus Dynamic Island compact, expanded and minimal views (iPhone 14 Pro and later), with stop and switch-side actions.
 - Widget and Live Activity text comes from the same `en` resources as the app.
 - Depends on: M2 timers verified on a device. Refreshing widgets with the app closed needs silent push (M4). A partner seeing the running timer needs timers synced while they run (M4).
-
-Started: account deletion (email-code confirmed, API and screen), data export screen (CSV and JSON via the share sheet; PDF not built), Plus screens (UI only, no purchase flow), TestFlight guide in `docs/ios-testing.md`. Not started: pricing decision, paywall purchase, widgets, crash reporting, privacy and GDPR review, extra languages.
 
 ### M7: Family moments — `planned` (after launch)
 
@@ -97,7 +107,7 @@ The edge over competitors (decided 2026-12-05): other trackers sync between care
 - Reactions (a heart, "go Tobi!") shown softly on the parent's Timeline: free.
 - Voice notes and recorded lullabies or "goodnight" messages the parent can play when starting the bedtime timer: Nappa Plus, since recordings cost storage (decided 2026-12-05).
 
-**Depends on:** visible and silent push (M4, M6 "opt-in notifications"), Live Activities (M6), the paid Apple membership for APNs, the privacy and children's-data review (M6) for audio of a child.
+**Depends on:** visible and silent push (M4, M6 "opt-in notifications"), Live Activities (v1.1), the paid Apple membership for APNs, the privacy and children's-data review (M6) for audio of a child.
 
 **Decided 2026-12-05:** the role is called **family** in the app. Family members don't count against the free plan's one partner: they can't log, so they aren't partners. The read-only `viewer` role becomes family (decided 2026-12-05): same access plus moment preferences, so the Family tab shows caregivers (who log) and family (who follow).
 

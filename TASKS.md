@@ -31,16 +31,19 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - priority: medium
   - workload: Normal
   - steps:
-    - [ ] Reconnect Figma in Claude Code (claude.ai Figma connector or the Figma plugin sign-in)
-    - [ ] Join with code sheet (family/join.tsx)
-    - [ ] Twins sheet: unlink twins (family/twins.tsx)
-    - [ ] Invite accept screen, one or several babies (invite/[code].tsx)
-    - [ ] Pumping timer (log/pumping-timer.tsx)
-    - [ ] Password: set, change, email-code step (settings/password.tsx)
-    - [ ] Security & sign-in settings (settings/security.tsx)
-    - [ ] For each: link the frame in the file and remove it from AWAITING_DESIGN in screens-figma.test.ts; compare with the simulator
+    - [x] Reconnect Figma in Claude Code (claude.ai Figma connector or the Figma plugin sign-in)
+    - [x] Join with code sheet (family/join.tsx): V2-G05, `Sheet content/Join with code`
+    - [x] Twins sheet: unlink twins (family/twins.tsx): V2-G08, `Sheet content/Twins`
+    - [x] Invite accept screen, one or several babies (invite/[code].tsx): V2-G07
+    - [x] Pumping timer (log/pumping-timer.tsx): V2-D12b
+    - [x] Password: change (settings/password.tsx): V2-H03
+    - [x] Security & sign-in settings (settings/security.tsx): V2-H02, new `Icon/face-id`
+    - [x] For each: link the frame in the file and remove it from AWAITING_DESIGN in screens-figma.test.ts
+    - [ ] Compare each with the simulator and note any differences in the doc comment
+    - [ ] Dark A versions of the six frames
+    - [ ] Extra states if wanted: invite errors, Set a password / email-code step, triplets "Who to unlink"
     ```md
-    Added 2026-12-05 with the design-first rule (CLAUDE.md). Design from the current code (use the live screens as the brief), with Components page parts and Spacing variables, Light and Dark A. The test keeps these six on a list so new screens can't skip Figma.
+    Added 2026-12-05 with the design-first rule (CLAUDE.md). Light frames designed 2026-12-07 from the current code, on V2 Family & Settings (new section "G · Joining & twins", H section) and V2 Today & Logging (D · More log types), using Components page parts and Spacing variables. AWAITING_DESIGN is now empty.
     ```
 
 ### Upgrade to the paid Apple Developer Program (Individual)
@@ -141,7 +144,7 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ### Figma: widgets, Live Activity and Dynamic Island designs
 
-  - tags: [M6, @tobi, needs-design]
+  - tags: [v1.1, @tobi, needs-design]
   - priority: medium
   - workload: Normal
   - steps:
@@ -156,7 +159,7 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ### Home screen and lock screen widgets
 
-  - tags: [M6, @tobi]
+  - tags: [v1.1, @tobi]
   - priority: medium
   - workload: Hard
     ```md
@@ -165,7 +168,7 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ### Live Activity and Dynamic Island for running timers
 
-  - tags: [M6, @tobi]
+  - tags: [v1.1, @tobi]
   - priority: medium
   - workload: Hard
   - steps:
@@ -268,7 +271,7 @@ do it by editing the file. Both edit the same file, so they stay in sync.
 
 ### Add first extra languages (fr, de, es, then zh-Hans)
 
-  - tags: [M6, @tobi]
+  - tags: [v1.1, @tobi]
   - priority: medium
   - workload: Hard
     ```md

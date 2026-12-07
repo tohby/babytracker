@@ -177,7 +177,7 @@ can be added later without rewriting screens. Full plan: `docs/i18n.md`.
 - Write sentences, not fragments; use plural keys, never string concatenation.
   Layouts must handle text ~40% longer (German) and use logical left/right
   spacing.
-- Only add strings to `en`. Other languages are added in batches in M6, with
+- Only add strings to `en`. Other languages are added in batches in v1.1, with
   native-speaker review (including medical-claim and paywall wording).
 
 ## Product rules

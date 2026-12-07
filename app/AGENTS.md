@@ -46,7 +46,7 @@ The app is English-only now but must stay translatable. Plan and rationale: `../
 - Dates, times, durations, numbers, volumes and weights go through `src/lib/format.ts` (built on `Intl` and the user's unit and clock settings). Do not call `toFixed` or hand-format in components.
 - `src/data/*` and API types hold raw values (ISO timestamps, ms, ml, g) and ids/enums, never display text.
 - Layout: no fixed-width text boxes; allow wrapping; assume ~40% longer text (German) and taller glyphs (Chinese). Use logical spacing (`ms-`/`me-`/`ps-`/`pe-`, `start`/`end`), never `left`/`right`.
-- Add new strings to `en` only. Do not machine-translate other languages as part of a feature; that is a separate batch (M6).
+- Add new strings to `en` only. Do not machine-translate other languages as part of a feature; that is a separate batch (v1.1).
 - Language follows the device; per-app language comes from the OS via the `expo-localization` plugin's `supportedLocales`. Re-read `getLocales()` when the app returns to the foreground (Android does not restart on language change).
 - Outfit has no Chinese glyphs; do not assume the brand font renders every language.
 

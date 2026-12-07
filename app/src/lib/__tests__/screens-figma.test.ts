@@ -23,14 +23,7 @@ const EXEMPT: Record<string, string> = {
  * Screens built before the rule, with no Figma frame yet. Design them, link the frame in the file, then remove
  * them here. Never add a new screen to this list: design it first.
  */
-const AWAITING_DESIGN = [
-  'family/join.tsx',
-  'family/twins.tsx',
-  'invite/[code].tsx',
-  'log/pumping-timer.tsx',
-  'settings/password.tsx',
-  'settings/security.tsx',
-];
+const AWAITING_DESIGN: string[] = [];
 
 function screens(dir: string, prefix = ''): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

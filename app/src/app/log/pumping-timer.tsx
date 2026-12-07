@@ -12,8 +12,8 @@ import { useNow } from '@/hooks/use-now';
 import { formatDuration, formatTime, formatTimer } from '@/lib/format';
 
 /**
- * Pumping timer: the `Timer card` Kind=Pumping on the nursing-timer layout. There is no V2 frame for this
- * screen (see gaps list); the amount is added afterwards from the entry.
+ * V2-D12b Pumping timer (Figma 526:7834): the `Timer card` Kind=Pumping on the nursing-timer layout. The amount
+ * is added afterwards from the entry.
  */
 export default function PumpingTimerScreen() {
   const { t } = useTranslation('log');

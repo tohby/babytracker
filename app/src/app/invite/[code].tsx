@@ -36,7 +36,7 @@ function problemFor(error: unknown): Problem {
 }
 
 /**
- * Opened from an invite link (nappa://invite/CODE, via +native-intent) or a typed code: shows who
+ * V2-G07 Accept invite (Figma 526:10453). Opened from an invite link (nappa://invite/CODE, via +native-intent) or a typed code: shows who
  * is inviting you to which babies (one invite can cover twins or siblings), then joins all of them. Joining finishes onboarding, so a new partner lands on Home.
  */
 export default function AcceptInviteScreen() {

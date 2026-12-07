@@ -12,7 +12,7 @@ English only today, built to add French, German, Spanish and Chinese (Simplified
 
 - Never hard-code user-facing text in the app, API responses, emails or notifications. App strings go through `t()` with keys in `app/src/i18n/locales/en/`; Laravel text goes in `api/lang/`.
 - Store raw values (timestamps, ml, grams) and format at render time through `app/src/lib/format.ts` (`Intl`). API returns data and error codes, not display sentences.
-- Whole sentences with `{{placeholders}}`, plural keys, no concatenation. Add strings to `en` only; translations are a separate batch (M6).
+- Whole sentences with `{{placeholders}}`, plural keys, no concatenation. Add strings to `en` only; translations are a separate batch (v1.1, after launch).
 - Design and build for ~40% longer text (German) and logical left/right spacing; check key Figma screens with long strings. Language, units, clock and diaper/nappy wording are separate things.
 - If you touch a screen that still has hard-coded text, move it into `en` resources in the same change.
 

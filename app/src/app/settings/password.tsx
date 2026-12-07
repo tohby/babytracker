@@ -17,6 +17,7 @@ import { authApi } from '@/lib/auth/endpoints';
 import { passwordProblem } from '@/lib/auth/password-rules';
 
 /**
+ * V2-H03 Change password (Figma 526:9529; the email-code and Set a password states reuse its fields).
  * Settings › Security & Sign-In › Change password (or Set a password, for an account made with an
  * email code). Proof is the current password, or an email code when it's forgotten or never set.
  * The server hashes it and signs out every other phone; this one stays signed in.

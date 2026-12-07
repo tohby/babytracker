@@ -18,7 +18,7 @@ import { formatList } from '@/lib/format';
 import { onboardingApi } from '@/lib/onboarding/endpoints';
 
 /**
- * Twins: who is linked, and a way to unlink them. Unlinking only stops showing and logging them together;
+ * V2-G08 Twins (`Sheet content/Twins` in a Tall Bottom sheet, Figma 526:10089): who is linked, and a way to unlink them. Unlinking only stops showing and logging them together;
  * every log stays with its baby. Two twins unlink as a pair; with triplets you pick who leaves the group.
  */
 export default function TwinsSheet() {

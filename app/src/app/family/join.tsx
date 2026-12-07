@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { INVITE_CODE_LENGTH, normalizeInviteCode } from '@/lib/family';
 
-/** Type the code from an invite message or email, then review it on the accept screen. */
+/** V2-G05 Join with code (`Sheet content/Join with code`, Figma 526:9845): type the code from an invite message or email, then review it on the accept screen. */
 export default function JoinSheet() {
   const { t } = useTranslation('family');
   const [code, setCode] = useState('');
