@@ -3,7 +3,7 @@ import { authedRequest } from '@/lib/auth/tokens';
 import { acknowledge, discardRejected, forgetBaby, getCursor, knownBabies, mergePage, pendingMutations } from '../log-database';
 import { ApiError } from '@/lib/api';
 
-jest.mock('../log-database', () => ({ pendingMutations: jest.fn(async () => []), knownBabies: jest.fn(async () => []), getCursor: jest.fn(async () => 0), mergePage: jest.fn(async () => {}), loadLocal: jest.fn(async () => ({ events: [], timers: [] })), acknowledge: jest.fn(), discardRejected: jest.fn(async () => {}), forgetBaby: jest.fn(async () => {}) }));
+jest.mock('../log-database', () => ({ pendingMutations: jest.fn(async () => []), knownBabies: jest.fn(async () => []), getCursor: jest.fn(async () => 0), mergePage: jest.fn(async () => {}), loadLocal: jest.fn(async () => ({ events: [] })), acknowledge: jest.fn(), discardRejected: jest.fn(async () => {}), forgetBaby: jest.fn(async () => {}) }));
 
 beforeEach(() => jest.clearAllMocks());
 jest.mock('@/lib/auth/tokens', () => ({ authedRequest: jest.fn() }));

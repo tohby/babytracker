@@ -1,7 +1,7 @@
 import type { LogEvent } from '@/data/log-events';
 import type { LogType } from '@/constants/log-types';
 
-const payloadKeys = ['bottle', 'nursing', 'pumping', 'nappy', 'solids', 'medicine', 'growth', 'activity'] as const;
+const payloadKeys = ['bottle', 'nursing', 'pumping', 'nappy', 'solids', 'medicine', 'growth', 'activity', 'timer'] as const;
 
 export type EventSnapshot = {
   id: string; baby_id: string; type: LogType; occurred_at: string; ended_at: string | null;

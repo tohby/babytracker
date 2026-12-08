@@ -1,25 +1,26 @@
 import { randomUUID } from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { loadLocal, migrateLegacy, saveLocalEventSync, saveLocalTimerSync } from '@/data/log-database';
-import { timerSideMs, type LogEvent, type RunningTimer, type Side } from '@/data/log-events';
+import { loadLocal, migrateLegacy, saveLocalEventSync } from '@/data/log-database';
+import { splitRunning, timerSideMs, timerState, type LogEvent, type RunningTimer, type Side, type TimerKind } from '@/data/log-events';
 import { onSyncForeground, syncLogs } from '@/data/log-network';
 
-type Stored = { events: LogEvent[]; timers: RunningTimer[] };
+type Stored = { events: LogEvent[] };
 
 export type NewEvent = Omit<LogEvent, 'id' | 'pendingSync' | 'createdAt' | 'updatedAt'>;
 
 type LogStore = {
   ready: boolean;
   lastSyncSucceeded: boolean;
+  /** Finished entries; running timers are in `timers`. */
   events: LogEvent[];
-  /** Running timers, at most one per baby (twins can nap on separate timers). */
+  /** Running timers, at most one per baby (twins can nap on separate timers), including ones a partner started. */
   timers: RunningTimer[];
   add: (event: NewEvent) => LogEvent;
   update: (id: string, patch: Partial<NewEvent>) => void;
   /** Removes the event and returns a function that puts it back (the toast's Undo). */
   remove: (id: string) => () => void;
-  startTimer: (kind: RunningTimer['kind'], babyId: string, opts?: { startedAt?: string; side?: Side }) => void;
+  startTimer: (kind: TimerKind, babyId: string, opts?: { startedAt?: string; side?: Side }) => void;
   pauseTimer: (babyId: string) => void;
   resumeTimer: (babyId: string) => void;
   switchSide: (babyId: string, side: Side) => void;
@@ -32,9 +33,12 @@ const Ctx = createContext<LogStore | null>(null);
 
 const newId = randomUUID;
 
-/** Local-first log backed by account-scoped SQLite rows and an outbox. */
+/**
+ * Local-first log backed by account-scoped SQLite rows and an outbox. A running timer is an event with a
+ * `timer` payload and no end, so it syncs like any entry: a partner sees it and either of you can stop it.
+ */
 export function LogStoreProvider({ children, loggedBy, account }: { children: ReactNode; loggedBy: string; account: string | null }) {
-  const [state, setState] = useState<Stored>({ events: [], timers: [] });
+  const [state, setState] = useState<Stored>({ events: [] });
   const [ready, setReady] = useState(false);
   const [lastSyncSucceeded, setLastSyncSucceeded] = useState(false);
   const activeAccount = useRef(account);
@@ -56,147 +60,129 @@ export function LogStoreProvider({ children, loggedBy, account }: { children: Re
     return () => { cancelled = true; };
   }, [account]);
 
+  const sync = useCallback(() => {
+    if (!account) return;
+    syncLogs(account, (next) => { if (activeAccount.current === account) { stateRef.current = next; setState(next); } })
+      .then((success) => { if (activeAccount.current === account) setLastSyncSucceeded(success); }).catch(() => {});
+  }, [account]);
+
   useEffect(() => {
     if (!ready || !account) return;
-    const refresh = () => { syncLogs(account, (next) => { if (activeAccount.current === account) { stateRef.current = next; setState(next); } })
-      .then((success) => { if (activeAccount.current === account) setLastSyncSucceeded(success); }).catch(() => {}); };
-    const unsubscribe = onSyncForeground(refresh);
-    const interval = setInterval(refresh, 30_000);
-    refresh();
+    const unsubscribe = onSyncForeground(sync);
+    const interval = setInterval(sync, 30_000);
+    sync();
     return () => { unsubscribe(); clearInterval(interval); };
-  }, [ready, account]);
+  }, [ready, account, sync]);
 
-  /** Replaces (or with `null` clears) one baby's running timer. */
-  const persistTimer = useCallback((babyId: string, timer: RunningTimer | null) => {
-    if (!account || !ready) return;
-    saveLocalTimerSync(account, babyId, timer);
-    const replace = (timers: RunningTimer[]) => [...timers.filter((item) => item.babyId !== babyId), ...(timer ? [timer] : [])];
-    stateRef.current = { ...stateRef.current, timers: replace(stateRef.current.timers) };
-    setState((current) => ({ ...current, timers: replace(current.timers) }));
-  }, [account, ready]);
+  /** Saves one event locally (replacing any with the same id, or dropping it when deleted) and syncs. */
+  const commit = useCallback((event: LogEvent) => {
+    if (!account || !ready) throw new Error('Log storage is not ready');
+    saveLocalEventSync(account, event);
+    const apply = (events: LogEvent[]) => [...events.filter((item) => item.id !== event.id), ...(event.deletedAt ? [] : [event])];
+    stateRef.current = { events: apply(stateRef.current.events) };
+    setState((current) => ({ events: apply(current.events) }));
+    setLastSyncSucceeded(false);
+    sync();
+    return event;
+  }, [account, ready, sync]);
 
-  const timerOf = (babyId: string) => stateRef.current.timers.find((item) => item.babyId === babyId) ?? null;
-
-  const add = useCallback(
-    (input: NewEvent) => {
-      const now = new Date().toISOString();
-      const event: LogEvent = { ...input, loggedBy: input.loggedBy || loggedBy, id: newId(), pendingSync: true, createdAt: now, updatedAt: now };
-      if (!account || !ready) throw new Error('Log storage is not ready');
-      saveLocalEventSync(account, event);
-      stateRef.current = { ...stateRef.current, events: [...stateRef.current.events, event] };
-      setState((s) => ({ ...s, events: [...s.events, event] }));
-      setLastSyncSucceeded(false);
-      syncLogs(account, (next) => { if (activeAccount.current === account) { stateRef.current = next; setState(next); } }).then((success) => { if (activeAccount.current === account) setLastSyncSucceeded(success); }).catch(() => {});
-      return event;
-    },
-    [loggedBy, account, ready],
-  );
+  const add = useCallback((input: NewEvent) => {
+    const now = new Date().toISOString();
+    return commit({ ...input, loggedBy: input.loggedBy || loggedBy, id: newId(), pendingSync: true, createdAt: now, updatedAt: now });
+  }, [commit, loggedBy]);
 
   const update = useCallback((id: string, patch: Partial<NewEvent>) => {
     const original = stateRef.current.events.find((event) => event.id === id);
     if (!original || !account || !ready) return;
-    const updated = { ...original, ...patch, pendingSync: true, updatedAt: new Date().toISOString() };
-    saveLocalEventSync(account, updated);
-    stateRef.current = { ...stateRef.current, events: stateRef.current.events.map((event) => event.id === id ? updated : event) };
-    setState((s) => ({
-      ...s,
-      events: s.events.map((event) => (event.id === id ? updated : event)),
-    }));
-    setLastSyncSucceeded(false);
-    syncLogs(account, (next) => { if (activeAccount.current === account) { stateRef.current = next; setState(next); } }).then((success) => { if (activeAccount.current === account) setLastSyncSucceeded(success); }).catch(() => {});
-  }, [account, ready]);
+    commit({ ...original, ...patch, pendingSync: true, updatedAt: new Date().toISOString() });
+  }, [commit, account, ready]);
 
   const remove = useCallback((id: string) => {
     const removed = stateRef.current.events.find((event) => event.id === id);
     if (!removed || !account || !ready) return () => {};
-    saveLocalEventSync(account, { ...removed, deletedAt: new Date().toISOString(), pendingSync: true });
-    stateRef.current = { ...stateRef.current, events: stateRef.current.events.filter((event) => event.id !== id) };
-    setState((s) => ({ ...s, events: s.events.filter((event) => event.id !== id) }));
-    setLastSyncSucceeded(false);
-    syncLogs(account, (next) => { if (activeAccount.current === account) { stateRef.current = next; setState(next); } }).then((success) => { if (activeAccount.current === account) setLastSyncSucceeded(success); }).catch(() => {});
-    return () => {
-      const back = { ...removed, deletedAt: undefined, pendingSync: true, updatedAt: new Date().toISOString() };
-      saveLocalEventSync(account, back);
-      stateRef.current = { ...stateRef.current, events: [...stateRef.current.events.filter((event) => event.id !== id), back] };
-      setState((s) => ({ ...s, events: [...s.events.filter((event) => event.id !== id), back] }));
-      setLastSyncSucceeded(false);
-      syncLogs(account, (next) => { if (activeAccount.current === account) { stateRef.current = next; setState(next); } }).then((success) => { if (activeAccount.current === account) setLastSyncSucceeded(success); }).catch(() => {});
-    };
-  }, [account, ready]);
+    commit({ ...removed, deletedAt: new Date().toISOString(), pendingSync: true });
+    return () => { commit({ ...removed, deletedAt: undefined, pendingSync: true, updatedAt: new Date().toISOString() }); };
+  }, [commit, account, ready]);
+
+  const timerOf = (babyId: string) => splitRunning(stateRef.current.events).timers.find((item) => item.babyId === babyId) ?? null;
+
+  /** Saves a timer's new pause or side state onto its event. */
+  const saveTimer = useCallback((timer: RunningTimer) => {
+    const event = stateRef.current.events.find((item) => item.id === timer.id);
+    if (!event || !account || !ready) return;
+    commit({ ...event, timer: timerState(timer), pendingSync: true, updatedAt: new Date().toISOString() });
+  }, [commit, account, ready]);
 
   const startTimer = useCallback<LogStore['startTimer']>((kind, babyId, opts) => {
-    const startedAt = opts?.startedAt ?? new Date().toISOString();
-    persistTimer(babyId, {
-        kind,
-        babyId,
-        startedAt,
-        pausedMs: 0,
-        ...(kind === 'nursing' ? { side: opts?.side, sideStartedAt: opts?.side ? startedAt : undefined, sideMs: { left: 0, right: 0 } } : {}),
+    if (!account || !ready) return;
+    // One timer per baby: starting again replaces the one that was running.
+    const previous = timerOf(babyId);
+    if (previous) remove(previous.id);
+    const startAt = opts?.startedAt ?? new Date().toISOString();
+    const now = new Date().toISOString();
+    commit({
+      id: newId(), babyId, type: kind, startAt, loggedBy, pendingSync: true, createdAt: now, updatedAt: now,
+      timer: { pausedMs: 0, ...(kind === 'nursing' ? { ...(opts?.side ? { side: opts.side, sideStartedAt: startAt } : {}), sideMs: { left: 0, right: 0 } } : {}) },
     });
-  }, [persistTimer]);
+  }, [commit, remove, account, ready, loggedBy]);
 
   const pauseTimer = useCallback((babyId: string) => {
-      const timer = timerOf(babyId);
-      if (!timer || timer.pausedAt) return;
-      const now = Date.now();
-      const sideMs = timer.kind === 'nursing' ? timerSideMs(timer, now) : timer.sideMs;
-      persistTimer(babyId, { ...timer, pausedAt: new Date(now).toISOString(), sideMs, sideStartedAt: undefined });
-  }, [persistTimer]);
+    const timer = timerOf(babyId);
+    if (!timer || timer.pausedAt) return;
+    const now = Date.now();
+    const sideMs = timer.kind === 'nursing' ? timerSideMs(timer, now) : timer.sideMs;
+    saveTimer({ ...timer, pausedAt: new Date(now).toISOString(), sideMs, sideStartedAt: undefined });
+  }, [saveTimer]);
 
   const resumeTimer = useCallback((babyId: string) => {
-      const timer = timerOf(babyId);
-      if (!timer?.pausedAt) return;
-      const now = Date.now();
-      persistTimer(babyId, {
-          ...timer,
-          pausedAt: undefined,
-          pausedMs: timer.pausedMs + (now - Date.parse(timer.pausedAt)),
-          sideStartedAt: timer.side ? new Date(now).toISOString() : undefined,
-      });
-  }, [persistTimer]);
+    const timer = timerOf(babyId);
+    if (!timer?.pausedAt) return;
+    const now = Date.now();
+    saveTimer({
+      ...timer,
+      pausedAt: undefined,
+      pausedMs: timer.pausedMs + (now - Date.parse(timer.pausedAt)),
+      sideStartedAt: timer.side ? new Date(now).toISOString() : undefined,
+    });
+  }, [saveTimer]);
 
   const switchSide = useCallback((babyId: string, side: Side) => {
-      const timer = timerOf(babyId);
-      if (!timer || timer.kind !== 'nursing') return;
-      const now = Date.now();
-      const sideMs = timerSideMs(timer, now);
-      persistTimer(babyId, { ...timer, side, sideMs, sideStartedAt: timer.pausedAt ? undefined : new Date(now).toISOString() });
-  }, [persistTimer]);
+    const timer = timerOf(babyId);
+    if (!timer || timer.kind !== 'nursing') return;
+    const now = Date.now();
+    const sideMs = timerSideMs(timer, now);
+    saveTimer({ ...timer, side, sideMs, sideStartedAt: timer.pausedAt ? undefined : new Date(now).toISOString() });
+  }, [saveTimer]);
 
-  const stopTimer = useCallback(
-    (babyId: string, extra?: Partial<NewEvent>) => {
-      const timer = timerOf(babyId);
-      if (!timer) return null;
-      const now = Date.now();
-      const sides = timerSideMs(timer, now);
-      const base: NewEvent = {
-        babyId: timer.babyId,
-        type: timer.kind === 'sleep' ? 'sleep' : timer.kind,
-        startAt: timer.startedAt,
-        endAt: new Date(timer.pausedAt ? Date.parse(timer.pausedAt) : now).toISOString(),
-        loggedBy,
-        ...(timer.kind === 'nursing' ? { nursing: { leftMs: sides.left, rightMs: sides.right, lastSide: timer.side ?? 'left' } } : {}),
-        ...extra,
-      };
-      if (!account || !ready) throw new Error('Log storage is not ready');
-      const createdAt = new Date().toISOString();
-      const event: LogEvent = { ...base, id: newId(), pendingSync: true, createdAt, updatedAt: createdAt };
-      saveLocalEventSync(account, event, babyId);
-      const others = (timers: RunningTimer[]) => timers.filter((item) => item.babyId !== babyId);
-      stateRef.current = { ...stateRef.current, events: [...stateRef.current.events, event], timers: others(stateRef.current.timers) };
-      setState((current) => ({ ...current, events: [...current.events, event], timers: others(current.timers) }));
-      setLastSyncSucceeded(false);
-      syncLogs(account, (next) => { if (activeAccount.current === account) { stateRef.current = next; setState(next); } }).then((success) => { if (activeAccount.current === account) setLastSyncSucceeded(success); }).catch(() => {});
-      return event;
-    },
-    [account, ready, loggedBy],
-  );
+  const stopTimer = useCallback((babyId: string, extra?: Partial<NewEvent>) => {
+    const timer = timerOf(babyId);
+    const event = timer && stateRef.current.events.find((item) => item.id === timer.id);
+    if (!timer || !event) return null;
+    if (!account || !ready) throw new Error('Log storage is not ready');
+    const now = Date.now();
+    const sides = timerSideMs(timer, now);
+    // The timer's event becomes the finished entry, so a partner's phone swaps its timer for the entry.
+    return commit({
+      ...event,
+      timer: undefined,
+      endAt: new Date(timer.pausedAt ? Date.parse(timer.pausedAt) : now).toISOString(),
+      ...(timer.kind === 'nursing' ? { nursing: { leftMs: sides.left, rightMs: sides.right, lastSide: timer.side ?? 'left' } } : {}),
+      ...extra,
+      pendingSync: true,
+      updatedAt: new Date().toISOString(),
+    });
+  }, [commit, account, ready]);
 
-  const discardTimer = useCallback((babyId: string) => persistTimer(babyId, null), [persistTimer]);
+  const discardTimer = useCallback((babyId: string) => {
+    const timer = timerOf(babyId);
+    if (timer) remove(timer.id);
+  }, [remove]);
+
+  const { entries, timers } = useMemo(() => splitRunning(state.events), [state.events]);
 
   const value = useMemo<LogStore>(
-    () => ({ ready, lastSyncSucceeded, events: state.events, timers: state.timers, add, update, remove, startTimer, pauseTimer, resumeTimer, switchSide, stopTimer, discardTimer }),
-    [ready, lastSyncSucceeded, state, add, update, remove, startTimer, pauseTimer, resumeTimer, switchSide, stopTimer, discardTimer],
+    () => ({ ready, lastSyncSucceeded, events: entries, timers, add, update, remove, startTimer, pauseTimer, resumeTimer, switchSide, stopTimer, discardTimer }),
+    [ready, lastSyncSucceeded, entries, timers, add, update, remove, startTimer, pauseTimer, resumeTimer, switchSide, stopTimer, discardTimer],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

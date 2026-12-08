@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SQLite from 'expo-sqlite';
 import { randomUUID } from 'expo-crypto';
 
-import type { LogEvent, RunningTimer } from '@/data/log-events';
+import { timerState, type LogEvent, type RunningTimer } from '@/data/log-events';
 import { eventToMutation, shouldApplySnapshot, snapshotToEvent, type EventSnapshot } from '@/data/log-sync';
 
 const LEGACY_KEY = 'nappa.log.v1';
@@ -21,34 +21,59 @@ async function init(db: Database) {
 const initialized = dbPromise.then(async (db) => { await init(db); return db; });
 export function openLogDatabase() { return initialized; }
 
-/** Running timers are stored one row per baby, so twins can each have one. */
+/** Before timers synced (2026-12-08) a running timer was kept on the phone only, one row per baby. */
 const timerKey = (babyId: string) => `timer:${babyId}`;
 /** Before multi-child, one timer per account was stored under this key. */
 const LEGACY_TIMER_KEY = 'timer';
 
-export async function loadLocal(account: string): Promise<{ events: LogEvent[]; timers: RunningTimer[] }> {
-  const db = await openLogDatabase();
-  const rows = await db.getAllAsync<{ body: string }>('SELECT body FROM log_events WHERE account = ?', account);
-  const legacy = await db.getFirstAsync<{ value: string }>('SELECT value FROM log_meta WHERE account = ? AND key = ?', account, LEGACY_TIMER_KEY);
-  if (legacy) {
-    const timer = JSON.parse(legacy.value) as RunningTimer;
-    await db.withExclusiveTransactionAsync(async (tx) => {
-      await tx.runAsync('INSERT OR IGNORE INTO log_meta(account,key,value) VALUES(?,?,?)', account, timerKey(timer.babyId), legacy.value);
-      await tx.runAsync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, LEGACY_TIMER_KEY);
-    });
-  }
-  const timerRows = await db.getAllAsync<{ value: string }>("SELECT value FROM log_meta WHERE account = ? AND key LIKE 'timer:%'", account);
+/** Old timers are a stored `RunningTimer` without an id; they become timer events queued for sync. */
+type StoredTimer = Omit<RunningTimer, 'id' | 'loggedBy'> & Partial<Pick<RunningTimer, 'id' | 'loggedBy'>>;
+
+function timerToEvent(timer: StoredTimer): LogEvent {
+  const now = new Date().toISOString();
   return {
-    events: rows.map((row) => JSON.parse(row.body) as LogEvent).filter((event) => !event.deletedAt),
-    timers: timerRows.map((row) => JSON.parse(row.value) as RunningTimer),
+    id: randomUUID(), babyId: timer.babyId, type: timer.kind, startAt: timer.startedAt, loggedBy: timer.loggedBy ?? '',
+    timer: timerState({ ...timer, id: '', loggedBy: '', pausedMs: timer.pausedMs ?? 0 }),
+    pendingSync: true, createdAt: now, updatedAt: now,
   };
+}
+
+async function queueEvent(tx: Database, account: string, event: LogEvent) {
+  const mutationId = randomUUID();
+  await tx.runAsync('INSERT OR REPLACE INTO log_events(account,id,baby_id,body,change_number) VALUES(?,?,?,?,?)', account, event.id, event.babyId, JSON.stringify(event), event.changeNumber ?? 0);
+  await tx.runAsync('INSERT INTO log_outbox(account,mutation_id,baby_id,event_id,body) VALUES(?,?,?,?,?)', account, mutationId, event.babyId, event.id, JSON.stringify(eventToMutation(event, mutationId)));
+}
+
+/** Moves timers saved the old, phone-only way into synced timer events. */
+async function migrateLocalTimers(db: Database, account: string) {
+  const rows = await db.getAllAsync<{ key: string; value: string }>("SELECT key,value FROM log_meta WHERE account = ? AND (key = ? OR key LIKE 'timer:%')", account, LEGACY_TIMER_KEY);
+  if (rows.length === 0) return;
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    const seen = new Set<string>();
+    for (const row of rows) {
+      const timer = JSON.parse(row.value) as StoredTimer;
+      if (!seen.has(timer.babyId)) {
+        seen.add(timer.babyId);
+        await queueEvent(tx, account, timerToEvent(timer));
+      }
+      await tx.runAsync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, row.key);
+    }
+  });
+}
+
+/** Every stored event, running timers included; `splitRunning` separates them. */
+export async function loadLocal(account: string): Promise<{ events: LogEvent[] }> {
+  const db = await openLogDatabase();
+  await migrateLocalTimers(db, account);
+  const rows = await db.getAllAsync<{ body: string }>('SELECT body FROM log_events WHERE account = ?', account);
+  return { events: rows.map((row) => JSON.parse(row.body) as LogEvent).filter((event) => !event.deletedAt) };
 }
 
 export async function migrateLegacy(account: string) {
   const db = await openLogDatabase();
   const raw = await AsyncStorage.getItem(LEGACY_KEY);
   if (!raw) return;
-  const legacy = JSON.parse(raw) as { events: LogEvent[]; timer: RunningTimer | null };
+  const legacy = JSON.parse(raw) as { events: LogEvent[]; timer: StoredTimer | null };
   await db.withExclusiveTransactionAsync(async (tx) => {
     const owner = await tx.getFirstAsync<{ value: string }>('SELECT value FROM log_meta WHERE account = ? AND key = ?', '_global', 'legacy_owner');
     if (owner && owner.value !== account) return;
@@ -67,25 +92,15 @@ export async function migrateLegacy(account: string) {
   });
 }
 
-/** Saves the event and queues it for sync. `clearTimerFor` also ends that baby's running timer, in the same transaction. */
-export function saveLocalEventSync(account: string, event: LogEvent, clearTimerFor?: string) {
+/** Saves the event (a running timer is an event too) and queues it for sync. */
+export function saveLocalEventSync(account: string, event: LogEvent) {
   const db = SQLite.openDatabaseSync('nappa-logs.db');
   try {
     const mutationId = randomUUID();
     db.withTransactionSync(() => {
       db.runSync('INSERT OR REPLACE INTO log_events(account,id,baby_id,body,change_number) VALUES(?,?,?,?,?)', account, event.id, event.babyId, JSON.stringify(event), event.changeNumber ?? 0);
       db.runSync('INSERT INTO log_outbox(account,mutation_id,baby_id,event_id,body) VALUES(?,?,?,?,?)', account, mutationId, event.babyId, event.id, JSON.stringify(eventToMutation(event, mutationId)));
-      if (clearTimerFor) db.runSync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, timerKey(clearTimerFor));
     });
-  } finally { db.closeSync(); }
-}
-
-/** Stores this baby's running timer, or clears it with `null`. */
-export function saveLocalTimerSync(account: string, babyId: string, timer: RunningTimer | null) {
-  const db = SQLite.openDatabaseSync('nappa-logs.db');
-  try {
-    if (timer) db.runSync('INSERT OR REPLACE INTO log_meta(account,key,value) VALUES(?,?,?)', account, timerKey(babyId), JSON.stringify(timer));
-    else db.runSync('DELETE FROM log_meta WHERE account = ? AND key = ?', account, timerKey(babyId));
   } finally { db.closeSync(); }
 }
 

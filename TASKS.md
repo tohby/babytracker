@@ -75,8 +75,16 @@ do it by editing the file. Both edit the same file, so they stay in sync.
   - tags: [M4, @tobi]
   - priority: high
   - workload: Hard
+  - steps:
+    - [x] A running timer is an event with a `timer` payload (pause and side state) and no end, synced through the outbox, PUT and change feed; stopping fills in the end on the same event (2026-12-08)
+    - [x] Partners see it on Today and in the timer bar, and anyone who can log can pause, switch side or stop it
+    - [x] Stop wins on the API: a late pause or side switch for an entry that has ended is answered with the finished entry (Pest)
+    - [x] Timers saved the old phone-only way move into synced events on first load
+    - [x] Unit tests: `data/__tests__/log-timers.test.ts`
+    - [ ] Two-device check in the simulator or on phones: start on one, see it on the other within 30s, stop from the other
+    - [ ] Figma: a read-only timer card for viewers (family) without Pause/Stop; today a viewer's tap is refused by the server and undone
     ```md
-    Timer starts stay on the device until stopped today. Also needed for a partner's Live Activity (M6).
+    Also needed for a partner's Live Activity (v1.1). Two phones starting a timer for the same baby offline: the newest shows, the other appears once that one is stopped. Running timers are left out of exports, Timeline and totals until they stop.
     ```
 
 ### Multi-device sync: conflict handling and loss-proof tests
