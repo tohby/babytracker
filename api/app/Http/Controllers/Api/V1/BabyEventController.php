@@ -72,23 +72,14 @@ class BabyEventController extends Controller
                 throw new ApiException('event_id_conflict', 409);
             }
 
-            $nextNumber = $lockedBaby->event_change_number + 1;
-            $lockedBaby->event_change_number = $nextNumber;
-            $lockedBaby->save();
-
-            $event ??= new BabyEvent(['id' => $id, 'baby_id' => $baby->id, 'logged_by' => $request->user()->id]);
-            $event->fill([
-                'type' => $input['type'],
-                'occurred_at' => Carbon::parse($input['occurred_at'])->utc(),
-                'ended_at' => $input['ended_at'] === null ? null : Carbon::parse($input['ended_at'])->utc(),
-                'payload' => (object) $input['payload'],
-                'note' => $input['note'],
-                'deleted_at' => $input['deleted'] ? now() : null,
-                'change_number' => $nextNumber,
-            ]);
-            $event->save();
-            $event->load('author');
-            $snapshot = (new BabyEventResource($event))->resolve();
+            if ($event !== null && $this->reopensStoppedTimer($event, $input)) {
+                // Stop wins: a pause or side switch sent late (say from an offline phone) must not
+                // restart a timer another phone already stopped. Answer with the finished entry.
+                $event->load('author');
+                $snapshot = (new BabyEventResource($event))->resolve();
+            } else {
+                $snapshot = $this->write($lockedBaby, $event, $id, $input, $request->user()->id);
+            }
 
             DB::table('baby_event_mutations')->insert([
                 'baby_id' => $baby->id,
@@ -102,5 +93,43 @@ class BabyEventController extends Controller
         });
 
         return response()->json(['data' => $snapshot]);
+    }
+
+    /**
+     * A running timer is an event with a `timer` payload and no end. Once it has an end, a running-timer
+     * write for it is stale.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function reopensStoppedTimer(BabyEvent $event, array $input): bool
+    {
+        return $event->ended_at !== null && $event->deleted_at === null
+            && $input['ended_at'] === null && ! $input['deleted'] && array_key_exists('timer', $input['payload']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function write(Baby $lockedBaby, ?BabyEvent $event, string $id, array $input, int $userId): array
+    {
+        $nextNumber = $lockedBaby->event_change_number + 1;
+        $lockedBaby->event_change_number = $nextNumber;
+        $lockedBaby->save();
+
+        $event ??= new BabyEvent(['id' => $id, 'baby_id' => $lockedBaby->id, 'logged_by' => $userId]);
+        $event->fill([
+            'type' => $input['type'],
+            'occurred_at' => Carbon::parse($input['occurred_at'])->utc(),
+            'ended_at' => $input['ended_at'] === null ? null : Carbon::parse($input['ended_at'])->utc(),
+            'payload' => (object) $input['payload'],
+            'note' => $input['note'],
+            'deleted_at' => $input['deleted'] ? now() : null,
+            'change_number' => $nextNumber,
+        ]);
+        $event->save();
+        $event->load('author');
+
+        return (new BabyEventResource($event))->resolve();
     }
 }

@@ -161,3 +161,43 @@ test('persists a tombstone and returns it on later catch-up requests', function 
         ->assertJsonPath('data.0.deleted_at', $deleted['deleted_at'])
         ->assertJsonPath('data.0.change_number', 2);
 });
+
+test('a running timer syncs as an open event and a partner can stop it', function () {
+    $owner = User::factory()->create();
+    $partner = User::factory()->create();
+    $baby = eventBaby($owner);
+    $baby->users()->attach($partner, ['role' => Baby::ROLE_CAREGIVER]);
+    $id = (string) Str::uuid();
+    $url = route('api.v1.babies.events.upsert', [$baby, $id]);
+    $timer = ['type' => 'sleep', 'occurred_at' => '2026-12-08T10:00:00Z', 'payload' => ['timer' => ['pausedMs' => 0]]];
+
+    Sanctum::actingAs($owner);
+    $this->putJson($url, eventInput($timer))->assertOk()->assertJsonPath('data.ended_at', null);
+
+    Sanctum::actingAs($partner);
+    $this->getJson(route('api.v1.babies.events.index', $baby))->assertOk()
+        ->assertJsonPath('data.0.id', $id)->assertJsonPath('data.0.payload.timer.pausedMs', 0);
+    $this->putJson($url, eventInput([...$timer, 'ended_at' => '2026-12-08T10:45:00Z', 'payload' => []]))
+        ->assertOk()->assertJsonPath('data.ended_at', '2026-12-08T10:45:00+00:00')
+        ->assertJsonPath('data.logged_by', $owner->id);
+});
+
+test('stop wins: a late pause does not reopen a stopped timer', function () {
+    $user = User::factory()->create();
+    $baby = eventBaby($user);
+    Sanctum::actingAs($user);
+    $id = (string) Str::uuid();
+    $url = route('api.v1.babies.events.upsert', [$baby, $id]);
+    $timer = ['type' => 'sleep', 'occurred_at' => '2026-12-08T10:00:00Z', 'payload' => ['timer' => ['pausedMs' => 0]]];
+
+    $this->putJson($url, eventInput($timer))->assertOk();
+    $stopped = $this->putJson($url, eventInput([...$timer, 'ended_at' => '2026-12-08T10:45:00Z', 'payload' => []]))->json('data');
+    $late = eventInput([...$timer, 'payload' => ['timer' => ['pausedMs' => 0, 'pausedAt' => '2026-12-08T10:30:00Z']]]);
+
+    $this->putJson($url, $late)->assertOk()->assertJsonPath('data', $stopped);
+    $this->putJson($url, $late)->assertOk()->assertJsonPath('data', $stopped);
+    expect(BabyEvent::query()->find($id))->ended_at->not->toBeNull()->change_number->toBe($stopped['change_number']);
+
+    // Deleting the finished entry is still allowed.
+    $this->putJson($url, eventInput([...$timer, 'deleted' => true]))->assertOk()->assertJsonPath('data.deleted_at', fn ($value) => $value !== null);
+});
