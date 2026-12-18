@@ -80,8 +80,8 @@ Generic pieces live in `app/src/components/ui/`, baby-tracking ones in `componen
 | Week chart, Mini bars, Day strip, Legend item, Stat card, Progress bar, Wake-window ring, Line chart | `charts/*` (react-native-svg) |
 | Nav item + Bottom nav | `chrome/bottom-nav.tsx` |
 | Android/Navigation bar (+ FAB) | `chrome/android-nav-bar.tsx` |
-| iOS/Tab bar, Tab item, Glass FAB | system tab bar via `expo-router/native-tabs` in `app/(tabs)/_layout.tsx` |
-| iOS/Tab bar accessory | `chrome/timer-accessory.tsx` (NativeTabs.BottomAccessory) |
+| iOS/Tab bar, Tab item, Glass FAB | iOS 27+: system tab bar via `expo-router/native-tabs` (Log = prominent, disabled tab) in `app/(tabs)/_layout.tsx`; iOS 26: `chrome/glass-tab-bar.tsx` with an animated selection capsule |
+| iOS/Tab bar accessory | `chrome/timer-accessory.tsx` (NativeTabs.BottomAccessory on iOS 27+, `GlassTimerAccessory` on iOS 26) |
 | iOS/Glass icon button, iOS/Top bar · glass | `chrome/glass-top-bar.tsx` (GlassIconButton, HeroTopBar) |
 
 `app/src/app/dev-components.tsx` previews every component (`?section=1..4`), development builds only.
