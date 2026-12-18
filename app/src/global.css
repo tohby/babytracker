@@ -57,7 +57,7 @@
 @layer theme {
   :root {
     @variant light {
-      --color-background-canvas: #e7eef0;
+      --color-background-canvas: #faf7f2;
       --color-background-surface: #ffffff;
       --color-background-surface-muted: #f4f7f8;
       --color-background-surface-raised: #ffffff;

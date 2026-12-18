@@ -91,6 +91,7 @@ const primitives = {
   'slate/900': '#17262e',
   'slate/950': '#0e1a20',
   'slate/black': '#000000',
+  'neutral/ivory': '#faf7f2',
 } as const;
 
 type Primitive = keyof typeof primitives;
@@ -98,7 +99,7 @@ type Alias<T extends string> = `{${T}}`;
 
 /** "V2 · Color", mode Light. */
 const v2Light = {
-  'color/background/canvas': '{slate/50}',
+  'color/background/canvas': '{neutral/ivory}',
   'color/background/surface': '{slate/0}',
   'color/background/surface-muted': '{slate/25}',
   'color/background/surface-raised': '{slate/0}',
